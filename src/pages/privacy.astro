@@ -1,0 +1,32 @@
+---
+import ProsePage from '../layouts/ProsePage.astro';
+import { SITE } from '../data/site';
+---
+<ProsePage
+  title="隐私政策"
+  h1="隐私政策"
+  kicker="Privacy"
+  crumb="隐私政策"
+  description="一站式机场隐私政策：本站不设账号、不使用广告追踪或第三方统计脚本，站内搜索与计算工具在浏览器本地运行；说明服务器日志、外部链接与联系邮件的处理方式。"
+  path="/privacy/"
+  updated={SITE.launchDate}
+>
+  <h2>我们收集什么</h2>
+  <ul>
+    <li><b>不设账号、不收集表单数据。</b>站内搜索、筛选、计算工具全部在你的浏览器本地运行，输入内容不会上传。</li>
+    <li><b>不使用广告追踪或第三方统计脚本。</b>本站目前没有嵌入任何第三方分析代码。若将来启用，会先更新本页。</li>
+    <li><b>托管服务日志：</b>网站托管于 Cloudflare Pages，Cloudflare 可能出于安全与运维目的处理访问日志（如 IP、请求时间）。相关处理遵循 Cloudflare 的隐私政策。</li>
+  </ul>
+
+  <h2>Cookie</h2>
+  <p>本站自身不设置 Cookie。托管平台可能为安全防护设置必要的 Cookie。</p>
+
+  <h2>外部链接</h2>
+  <p>品牌页面包含指向第三方网站的推广链接。离开本站后，你的数据由对应网站按其政策处理。请在第三方网站谨慎提供个人信息与支付信息。</p>
+
+  <h2>联系邮件</h2>
+  <p>你发送到 <a href={`mailto:${SITE.email}`}>{SITE.email}</a> 的邮件仅用于回复与资料核实，不会公开你的邮箱或个人信息；纠错记录公开时不包含提交者身份。</p>
+
+  <h2>变更</h2>
+  <p>本政策变化时会更新本页日期。</p>
+</ProsePage>

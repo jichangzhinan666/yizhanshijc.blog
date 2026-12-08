@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SpeedTestCard from '../components/SpeedTestCard.astro';
+import FaqList from '../components/FaqList.astro';
+import { brands } from '../data/brands';
+import { faqByGroup } from '../data/faq';
+import { SITE } from '../data/site';
+import { BROADBAND_PROVIDER_LABEL } from '../data/types';
+import { faqLd, webPageLd } from '../lib/schema';
+
+const path = '/speed-tests/';
+const faq = faqByGroup('speed');
+const all = brands.flatMap((b) => b.tests.map((t) => ({ b, t })));
+const broadband = all.filter((x) => x.t.kind === 'broadband').sort((a, b) => a.t.kind === 'broadband' && b.t.kind === 'broadband' ? a.t.slot.localeCompare(b.t.slot) : 0);
+const manual = all.filter((x) => x.t.kind === 'manual').sort((a, b) => b.t.sortDate.localeCompare(a.t.sortDate));
+const vendor = all.filter((x) => x.t.kind === 'vendor').sort((a, b) => b.t.sortDate.localeCompare(a.t.sortDate));
+const noTests = brands.filter((b) => b.tests.length === 0);
+const bbBrand = broadband.filter((x) => x.t.kind === 'broadband' && x.t.provider === 'brand').length;
+const maxAvg = Math.max(...broadband.map((x) => (x.t.kind === 'broadband' ? x.t.avg : 0)));
+---
+<BaseLayout
+  title="机场测速与机场线路研究：节点延迟、下载速度与测试局限"
+  description={`机场测速与机场线路研究：整理 ${all.length} 条机场测速记录，区分分时段宽带节点延迟图、站长 IPCheck.ing 实测与品牌方 MiaoKo 测速，标注测试时间、环境、地区延迟与局限，不做误导性排名。`}
+  path={path}
+  breadcrumbs={[{ name: '测速研究', href: path }]}
+  jsonLd={[webPageLd('机场真实测速研究中心', path, '机场真实测速'), faqLd(faq)]}
+>
+  <PageHero kicker="Speed Test Archive" title="机场测速与线路研究中心" lede={`共 ${all.length} 条测速记录，覆盖 ${brands.length - noTests.length} 家品牌。每条记录都标注来源类别、时间与环境；本站尚未独立复测；资料中的测速图为重新绘制的信息图，含评分与营销表述，本站不予发布，只采用其中的数字。`} updated={SITE.dataDate} />
+
+  <section class="section-tight">
+    <div class="container grid-12">
+      <div class="span-8 prose">
+        <h2>先读懂：三类测速数据不能混在一起比</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>类别</th><th>测的是什么</th><th>条数</th><th>主要局限</th></tr></thead>
+            <tbody>
+              <tr><td><b>宽带节点实测图</b>（{bbBrand} 条品牌方提供，{broadband.length - bbBrand} 条站长提供）</td><td>客户端里每个节点的响应延迟（ms）</td><td>{broadband.length}</td><td>多数由品牌方提供；每家只测了一个时段，且时段不同；延迟 ≠ 下载速度</td></tr>
+              <tr><td><b>站长实测</b>（IPCheck.ing 等）</td><td>单个节点的下载、上传、延迟、抖动</td><td>{manual.length}</td><td>单节点、单次；测试者身份待作者确认</td></tr>
+              <tr><td><b>品牌方提供测速</b>（MiaoKo）</td><td>9 Gbps 测试线路上各地区速度中位数与 TLS 延迟</td><td>{vendor.length}</td><td>由品牌方提供；反映带宽上限，不代表家庭宽带速度；多为 2026 年 4–9 月数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>因此本站<b>不制作跨品牌测速排行榜</b>。如需理解延迟、带宽、抖动、丢帧的含义，请阅读 <a href="/articles/how-to-read-speed-test-data/">机场测速数据怎么看</a>。</p>
+      </div>
+      <aside class="span-4">
+        <div class="card">
+          <p class="kicker">暂无测速资料</p>
+          <p class="small">{noTests.map((b, i) => <>{i > 0 && '、'}<a href={`/brands/${b.slug}/`}>{b.name}</a></>)}：资料标注“待观察实测中”，本站不显示任何速度数据。</p>
+          <p class="small muted">浪网的 22:00–23:00 宽带节点实测图同样待补充原图。</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="bb-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Broadband · Client Latency</span><h2 id="bb-h">分时段宽带节点延迟图</h2></div><p>中国测试（未注明省市），北京时间。除灵动云（2026-11-29）外，测试日期为 2026-11-30 至 2026-12-02 之间。FLYV、暮光加速、梯子云、隐形人、飞猫云的图片注明数据由品牌站长提供，本站按品牌方资料处理；灵动云只标注“站长提供”。</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>时段</th><th>品牌</th><th>提供方</th><th>响应</th><th>平均延迟（柱状）</th><th class="r">最低–最高</th></tr></thead>
+          <tbody>
+            {broadband.map(({ b, t }) => t.kind === 'broadband' && (
+              <tr>
+                <td class="num">{t.slot}<br /><small class="muted">{t.slotLabel}</small></td>
+                <td><a href={`#${t.id}`}>{b.name}</a></td>
+                <td class="small">{BROADBAND_PROVIDER_LABEL[t.provider]}</td>
+                <td class="num">{t.responded}/{t.nodes}</td>
+                <td><div class="bar-row" style="grid-template-columns:1fr 70px;margin:0"><span class="bar-track"><span class="bar-fill" style={`width:${(t.avg / maxAvg) * 100}%`}></span></span><span class="bar-val">{t.avg} ms</span></div></td>
+                <td class="r">{t.min}–{t.max} ms</td>
+              </tr>
+            ))}
+          </tbody>
+          <caption>按时段排序而非按延迟排序：不同时段的网络负载不同，数值不可直接比较。</caption>
+        </table>
+      </div>
+      <h3 class="filter-bar">各品牌分地区明细</h3>
+      <div class="test-grid">{broadband.map(({ b, t }) => <SpeedTestCard test={t} brandName={b.name} brandSlug={b.slug} />)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mt-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Manual Tests</span><h2 id="mt-h">站长实测（IPCheck.ing / 晚高峰手动测速）</h2></div><p>资料标注为“站长实测”。测试者是否为本站作者尚待确认，因此不作为“作者使用经验”展示。</p></div>
+      <div class="test-grid">{manual.map(({ b, t }) => <SpeedTestCard test={t} brandName={b.name} brandSlug={b.slug} />)}</div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="vt-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Vendor-Provided</span><h2 id="vt-h">品牌方提供测速（MiaoKo 测速机器人）</h2></div><p>由品牌方提供，测试线路为珠海联通 9 Gbps。请把它理解为“节点带宽上限的参考”，而不是你家里能跑到的速度。</p></div>
+      <div class="vendor-filter" role="group" aria-label="筛选品牌方测速">
+        <label class="small" for="vf">按品牌筛选：</label>
+        <select id="vf"><option value="">全部 {vendor.length} 条</option>{vendor.map(({ b }) => <option value={b.slug}>{b.name}</option>)}</select>
+      </div>
+      <div class="test-grid" id="vendor-grid">{vendor.map(({ b, t }) => <SpeedTestCard test={t} brandName={b.name} brandSlug={b.slug} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-12">
+      <div class="span-4"><h2>测速常见问题</h2><p class="small">为什么没有测速图：资料中的测速图是根据截图重新绘制的信息图，带有星级评分和“适合人群”等营销表述，不符合本站编辑标准，因此只采用其中的数字。今后如果取得客户端原始截图，会先遮盖账号、IP、订阅链接等信息再发布。</p></div>
+      <div class="span-8"><FaqList items={faq} /></div>
+    </div>
+  </section>
+
+  <dialog id="zoom" class="zoom-dialog" aria-label="测速截图放大查看"><button type="button" class="btn btn-ghost btn-sm" id="zoom-close">关闭</button><img id="zoom-img" alt="" /></dialog>
+</BaseLayout>
+<style>
+  .test-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); margin-top: 16px; }
+  .filter-bar { margin-top: 20px; }
+  .vendor-filter { display: flex; gap: 10px; align-items: center; max-width: 360px; }
+  .zoom-dialog { max-width: 96vw; max-height: 92vh; padding: 12px; border-radius: 10px; border: 0; }
+  .zoom-dialog img { display: block; max-width: 92vw; max-height: 80vh; margin-top: 8px; }
+  .zoom-dialog::backdrop { background: rgba(0,0,0,.7); }
+</style>
+<script>
+  const vf = document.getElementById('vf') as HTMLSelectElement;
+  vf.addEventListener('change', () => {
+    document.querySelectorAll<HTMLElement>('#vendor-grid .test-card').forEach((c) => c.classList.toggle('hidden', !!vf.value && c.dataset.brand !== vf.value));
+  });
+  // 测速截图放大查看：对带 data-zoom 的图片生效（目前页面没有测速图；保留给将来的原始截图）
+  const dlg = document.getElementById('zoom') as HTMLDialogElement;
+  const img = document.getElementById('zoom-img') as HTMLImageElement;
+  document.querySelectorAll<HTMLImageElement>('img[data-zoom]').forEach((el) => {
+    el.style.cursor = 'zoom-in';
+    el.tabIndex = 0;
+    const open = () => { img.src = el.dataset.zoom || el.src; img.alt = el.alt; dlg.showModal(); };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+  });
+  document.getElementById('zoom-close')!.addEventListener('click', () => dlg.close());
+</script>

@@ -1,0 +1,42 @@
+---
+import ProsePage from '../layouts/ProsePage.astro';
+import { brands } from '../data/brands';
+import { SITE } from '../data/site';
+---
+<ProsePage
+  title="关于一站式机场"
+  h1="关于一站式机场"
+  kicker="About"
+  crumb="关于本站"
+  description="一站式机场（OneStop Airport）是作者啊南运营的机场梯子消费研究博客，整理机场品牌资料、套餐价格、测速记录与购买风险，坚持注明来源、不虚构体验、公开商业关系。"
+  path="/about/"
+  lede={`${SITE.tagline}一站式机场（OneStop Airport）是一个中文机场梯子消费研究博客，网址 yizhanshijc.blog，由作者啊南运营。`}
+  updated={SITE.launchDate}
+>
+  <h2>为什么做这个网站</h2>
+  <p>机场品牌的信息往往分散在各家官网、推广页和群组公告里，宣传语强调“专线”“不限速”“晚高峰稳定”，而真正影响花费和体验的细节——每 GB 成本、流量重置时点、设备限制、退款条款、测速口径——需要逐条翻找。本站把这些细节整理成统一结构，让读者能在同一张表里比较。</p>
+
+  <h2>本站提供什么</h2>
+  <ul>
+    <li><a href="/brands/">品牌资料库</a>：{brands.length} 家品牌的结构化资料、编辑研究笔记与资料冲突清单；</li>
+    <li><a href="/pricing/">价格比较</a> 与 <a href="/tools/">决策工具</a>：月均成本、每 GB 成本、订阅周期比较；</li>
+    <li><a href="/speed-tests/">测速研究</a>：区分来源与口径的测速记录；</li>
+    <li><a href="/guides/">原创文章</a>：选购、价格、测速与风险方面的研究文章；</li>
+    <li><a href="/news/">资讯</a>：有来源的资料更新与公告。</li>
+  </ul>
+
+  <h2>本站不做什么</h2>
+  <ul>
+    <li>不虚构作者的购买或使用经历，不发布虚假评价、虚假评分或虚假测试数据；</li>
+    <li>不发布未经证实的品牌负面消息或“跑路”传闻；</li>
+    <li>不提供规避监管的操作教程；</li>
+    <li>不出售任何账号、订阅链接或客户端。</li>
+  </ul>
+
+  <h2>资料与商业关系</h2>
+  <p>目前品牌资料全部来自作者整理的资料文件，字段级核实状态在各品牌页面公开。本站使用推广链接，可能从部分品牌获得返利，详情见 <a href="/disclosure/">商业关系披露</a>。编辑原则见 <a href="/editorial-policy/">编辑标准</a>，推荐与测试方法见 <a href="/methodology/">研究方法</a>。</p>
+
+  <h2>联系</h2>
+  <p>作者：<a href="/author/anan/">啊南</a>｜邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a>｜网站上线日期：{SITE.launchDate}</p>
+  <p class="small muted">请在了解并遵守所在地法律法规及相关平台条款的前提下阅读和使用本站内容。</p>
+</ProsePage>

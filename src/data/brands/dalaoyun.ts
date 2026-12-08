@@ -1,0 +1,96 @@
+import type { BrandInput } from './helpers';
+import { LAST_CHECKED } from './helpers';
+
+const brand: BrandInput = {
+  no: 5,
+  slug: 'dalaoyun',
+  name: '大佬云',
+  nameEn: 'DalaoYun',
+  founded: '2026 年',
+  slogan: '大佬云，让专线连接更有性价比。',
+  overview:
+    '大佬云（DalaoYun）是 2026 年新上线的低价 IEPL 专线机场，初云·福利版 ¥19.99/月含 120 GB。它的优惠码 dly888 资料写为 7 折、适用所有套餐（一次性使用），是本站资料中折扣幅度最大的优惠码，但付款方式仅支持支付宝。',
+  positioning: '2026 年新上线的低价专线机场，最低月付 ¥19.99，全节点 1x、不限设备',
+  claimedAdvantage: '月付 ¥19.99 起（120 GB），晚高峰不限速，不限设备',
+  claimedAudience: ['预算有限、想先买一个月试试的人', '多设备用户', '用量不大想年付的人'],
+  affiliateUrl: 'https://a01vipaff.dalaoyunaff.com/#/?code=9xplPtHj',
+  regions: [
+    { name: '香港', nodes: 20 },
+    { name: '台湾', nodes: 10 },
+    { name: '日本', nodes: 10 },
+    { name: '新加坡', nodes: 10 },
+    { name: '美国', nodes: 10 },
+  ],
+  nodeTotal: '60',
+  lineType: 'IEPL 专线',
+  protocols: ['VLESS'],
+  multiplier: '周期套餐全节点 1x',
+  plans: [
+    { name: '初云·福利版', kind: 'cycle', gb: 120, prices: { month: 19.99 } },
+    { name: '初云·进阶版', kind: 'cycle', gb: 150, prices: { month: 25 } },
+    { name: '凌云·基础版', kind: 'cycle', gb: 300, prices: { month: 43, quarter: 123, year: 408 } },
+    { name: '御云·高级版', kind: 'cycle', gb: 600, prices: { month: 73, quarter: 210, year: 696 } },
+    { name: '年付活动包', kind: 'annualMini', gb: 60, prices: { year: 96 } },
+    { name: '闲云·随心包', kind: 'oneTime', gb: 78, prices: {}, oneTimePrice: 99 },
+    { name: '悠云·长享包', kind: 'oneTime', gb: 160, prices: {}, oneTimePrice: 199 },
+  ],
+  longCycleNote: '没有半年付；初云两档只列出月付价',
+  trafficRules: ['周期套餐流量每月重置，未用完不结转', '资料称晚高峰不限速，单节点最高 2.5 Gbps'],
+  devices: '不限同时在线设备数',
+  platforms: ['Windows', 'macOS', 'Android', 'iOS（通过 Nextin）'],
+  clientMode: '官方客户端，账号登录即可连接',
+  subscriptionPolicy: '购买套餐后联系客服，即可开通第三方客户端使用',
+  streaming: ['Netflix', 'Disney+', 'TikTok'],
+  ai: ['ChatGPT', 'Claude'],
+  unlockChecks: [],
+  coupon: { code: 'dly888', discount: '7 折', rate: 0.7, appliesTo: '所有套餐', limits: '一次性使用' },
+  support: { channels: '用户中心工单、Crisp 在线客服', hours: '真人即时客服，相关资讯需通过永久官网询问', refund: '需联系客服申请退款', trial: '官方不提供试用', payments: '仅支持支付宝' },
+  tests: [
+    {
+      kind: 'vendor',
+      id: 'dalaoyun-2026-09-23-miaoko',
+      datetime: '2026-09-23 15:13',
+      sortDate: '2026-09-23',
+      tool: 'MiaoKo 测速机器人（32 线程）',
+      line: '珠海联通 9 Gbps 测试线路',
+      protocol: 'VLESS',
+      nodes: 60,
+      regions: [
+        { region: '香港', nodes: 20, mbs: 22, mbps: 179, tls: 28 },
+        { region: '台湾', nodes: 10, mbs: 24, mbps: 190, tls: 66 },
+        { region: '日本', nodes: 10, mbs: 13, mbps: 103, tls: 76 },
+        { region: '新加坡', nodes: 10, mbs: 23, mbps: 181, tls: 69 },
+        { region: '美国', nodes: 10, mbs: 22, mbps: 178, tls: 181 },
+      ],
+      anomalies: ['日本 05、06、09 三个节点没有延迟读数，速度为 0'],
+    },
+  ],
+  editorial: {
+    summary:
+      '大佬云适合“先花二十块钱试一个月”的读者：福利版 ¥19.99/月，叠加资料中的 7 折一次性优惠码约 ¥14。它的品牌方测速有一个值得注意的特点——各地区速度中位数都在 100–190 Mbps，香港 TLS 延迟中位数 28 ms，曲线比其他品牌的同类数据更“平”。',
+    highlights: [
+      '初云·福利版 ¥19.99/月含 120 GB，入门价格在本站资料中处于最低一档。',
+      '优惠码 dly888 为 7 折且适用所有套餐（一次性）。',
+      '品牌方测速中各地区速度中位数较均衡（约 103–190 Mbps），美国节点也有约 178 Mbps。',
+    ],
+    cautions: [
+      '付款方式仅支持支付宝。',
+      '没有半年付，初云两档没有长周期价格，想长期锁价只能选凌云或御云。',
+      '品牌方测速中日本有 3 个节点速度为 0；且测试线路带宽远高于家庭宽带。',
+      '2026 年新上线，运营历史短。',
+    ],
+    fitFor: ['预算有限、想先买一个月试用的读者', '用量 100–150 GB/月、主要按月付费的读者'],
+    notFor: ['需要微信或 USDT 付款的读者', '依赖日本节点的读者'],
+  },
+  faq: [
+    { q: '大佬云最便宜的套餐是多少钱？', a: '资料中最低月付为初云·福利版 ¥19.99/月（120 GB）；年付活动包 ¥96/年（每月 60 GB）。优惠码 dly888 资料写为 7 折、适用所有套餐、一次性使用，实际以结算页为准。' },
+    { q: '大佬云支持微信付款吗？', a: '资料写明仅支持支付宝。' },
+    { q: '大佬云有免费试用吗？', a: '资料写明官方不提供试用，建议用最低价月付套餐体验。' },
+  ],
+  fieldStatus: { plans: 'author', officialSite: 'unpublished', nodes: 'author', coupon: 'author', thirdPartyClient: 'pending', serviceStatus: 'pending', refund: 'author', streaming: 'author' },
+  conflicts: ['资料称“原生 IP”，未提供检测结果支持。'],
+  sourceFile: '05_大佬云.md',
+  lastChecked: LAST_CHECKED,
+};
+
+export default brand;

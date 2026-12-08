@@ -1,0 +1,7 @@
+---
+import { FIELD_STATUS_LABEL, type FieldStatus } from '../data/types';
+interface Props { status: FieldStatus }
+const { status } = Astro.props;
+const cls = { verified: 'badge-data', author: 'badge-accent', pending: 'badge-warn', historical: '', unpublished: '' }[status];
+---
+<span class={`badge ${cls}`}>{FIELD_STATUS_LABEL[status]}</span>

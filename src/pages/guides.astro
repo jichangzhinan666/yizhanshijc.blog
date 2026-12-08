@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { formatDateZh } from '../lib/format';
+import { itemListLd, webPageLd } from '../lib/schema';
+
+const path = '/guides/';
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort((a, b) => a.data.category.localeCompare(b.data.category, 'zh-CN') || a.data.title.localeCompare(b.data.title, 'zh-CN'));
+const cats = [...new Set(articles.map((a) => a.data.category))];
+---
+<BaseLayout
+  title="机场梯子知识与使用指南：原创研究文章"
+  description="一站式机场原创文章与使用指南：机场梯子购买指南、机场推荐怎么看、梯子是什么、月付年付怎么选、长期使用、测速数据解读、按预算选品牌与购买风险检查清单。"
+  path={path}
+  breadcrumbs={[{ name: '原创文章', href: path }]}
+  jsonLd={[webPageLd('原创文章与使用指南', path, '机场梯子使用指南'), itemListLd('一站式机场原创文章', articles.map((a) => ({ name: a.data.title, url: `/articles/${a.id}/` })))]}
+>
+  <PageHero kicker="Guides & Articles" title="原创研究文章与使用指南" lede={`共 ${articles.length} 篇原创文章，按主题分类。文章中的品牌数据均来自本站资料库，并在文末说明资料时效与局限。`} />
+  {cats.map((c, i) => (
+    <section class:list={['section-tight', i % 2 === 1 && 'section-alt']}>
+      <div class="container">
+        <h2>{c}</h2>
+        <div class="cards">
+          {articles.filter((a) => a.data.category === c).map((a) => (
+            <article class="card">
+              <p class="small muted"><time datetime={a.data.publishDate.toISOString().slice(0, 10)}>{formatDateZh(a.data.publishDate)}</time> · {a.data.tags.slice(0, 3).join(' / ')}</p>
+              <h3><a href={`/articles/${a.id}/`}>{a.data.title}</a></h3>
+              <p class="small">{a.data.summary}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</BaseLayout>

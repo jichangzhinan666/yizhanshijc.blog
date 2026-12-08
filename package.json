@@ -1,0 +1,35 @@
+{
+  "name": "yizhanshijc-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一站式机场 OneStop Airport — 机场梯子消费研究与使用经验分享博客",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build && node scripts/postbuild-check.mjs",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "qa": "node scripts/postbuild-check.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

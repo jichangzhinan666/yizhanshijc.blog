@@ -1,0 +1,43 @@
+---
+import { FOOTER_LINKS, SITE } from '../data/site';
+const year = new Date(SITE.launchDate).getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <p class="footer-name">{SITE.name} <span>{SITE.nameEn}</span></p>
+        <p class="serif footer-tag">{SITE.tagline}</p>
+        <p class="small">由作者{SITE.author}运营的机场梯子消费研究博客，整理品牌资料、套餐价格与测速记录，帮助读者在购买前了解成本、限制与风险。资料以作者提供与品牌公开信息为主，价格以官网结算页为准。</p>
+        <p class="small">联系与纠错：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      </div>
+      {FOOTER_LINKS.map((g) => (
+        <nav aria-label={g.title}>
+          <p class="footer-title">{g.title}</p>
+          <ul>{g.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+    <div class="footer-bottom small">
+      <p>© {year} {SITE.name}（yizhanshijc.blog）· 原创内容转载请注明出处。本站推荐属于作者编辑选择，不构成对任何服务质量的保证。</p>
+      <p>本站使用推广链接，可能从部分品牌获得返利，详见 <a href="/disclosure/">商业关系披露</a>。请遵守所在地法律法规及相关平台条款。</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--brand-ink); color: #c5d0dc; margin-top: 0; padding: 48px 0 24px; }
+  .site-footer a { color: #e8eef5; text-decoration: none; }
+  .site-footer a:hover { color: #f1d9b3; text-decoration: underline; }
+  .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; }
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-about { grid-column: span 2; } }
+  @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } .footer-about { grid-column: span 1; } }
+  .footer-name { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .footer-name span { font-size: 12px; font-weight: 500; letter-spacing: .14em; color: #93a4b7; margin-left: 6px; text-transform: uppercase; }
+  .footer-tag { color: #f1d9b3; font-size: 16px; }
+  .footer-title { color: #fff; font-weight: 700; font-size: 15px; margin-bottom: 10px; border-bottom: 1px solid #2a4560; padding-bottom: 8px; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; }
+  .site-footer li { margin: 6px 0; font-size: 14.5px; }
+  .footer-bottom { border-top: 1px solid #2a4560; margin-top: 32px; padding-top: 18px; color: #93a4b7; }
+  .footer-bottom p { margin: 4px 0; }
+</style>

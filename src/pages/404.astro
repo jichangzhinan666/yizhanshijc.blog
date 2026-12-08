@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="页面不存在（404）" description="你访问的页面不存在或已移动。可以返回首页，或前往机场推荐、品牌资料库与价格比较页面。" path="/404/" noindex>
+  <section class="section">
+    <div class="container" style="max-width:760px;text-align:center">
+      <p class="kicker">404 · Not Found</p>
+      <h1>这个页面不存在</h1>
+      <p class="lede">链接可能已失效，或页面已移动。可以从下面的入口继续：</p>
+      <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <a class="btn btn-ghost" href="/airport-recommendation/">机场推荐</a>
+        <a class="btn btn-ghost" href="/brands/">品牌资料库</a>
+        <a class="btn btn-ghost" href="/pricing/">价格比较</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

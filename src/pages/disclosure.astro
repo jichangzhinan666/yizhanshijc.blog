@@ -1,0 +1,44 @@
+---
+import ProsePage from '../layouts/ProsePage.astro';
+import { brands } from '../data/brands';
+import { SITE } from '../data/site';
+---
+<ProsePage
+  title="推广及商业关系披露"
+  h1="推广及商业关系披露"
+  kicker="Disclosure"
+  crumb="商业披露"
+  description="一站式机场推广及商业关系披露：本站使用机场品牌推广链接并可能获得返利，说明推广链接的标识方式、对内容的影响边界，以及各品牌推广关系的当前状态。"
+  path="/disclosure/"
+  lede="简要说明：本站页面中的“访问入口”“推广入口”是带有推广码的链接。读者通过这些链接注册或购买，本站可能获得返利。"
+  updated={SITE.launchDate}
+>
+  <h2>推广链接如何标识</h2>
+  <ul>
+    <li>按钮旁标注“推广链接”，链接使用 <code>rel="sponsored nofollow noopener"</code> 并在新窗口打开；</li>
+    <li>品牌页面的“资料提供的优惠码”同样来自作者资料，可能与推广关系有关；</li>
+    <li>网站顶部常驻提示“本站含推广链接”。</li>
+  </ul>
+
+  <h2>推广关系不会改变什么</h2>
+  <ul>
+    <li>不改变价格、条款与测速数据的呈现；</li>
+    <li>不隐藏不足、资料冲突或“不支持退款”等条款；</li>
+    <li>不生成评分，因此不存在“因佣金提高评分”的空间；</li>
+    <li>编辑推荐顺序由作者指定（2026-12-08 版），已在页面上标明是编辑选择；部分品牌与本站存在推广关系，因此该顺序不是完全独立的客观性能排名。</li>
+  </ul>
+
+  <h2>各品牌推广关系状态</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>品牌</th><th>推广链接</th><th>返利条款</th></tr></thead>
+      <tbody>{brands.map((b) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>有（含推广码）</td><td>待作者确认</td></tr>)}</tbody>
+      <caption>推广链接由作者于 2026-12-03 提供。返利比例、结算方式等合作条款尚未提供给本站，确认后更新本表。</caption>
+    </table>
+  </div>
+
+  <h2>没有推广关系的内容</h2>
+  <p>文章、FAQ、研究方法与测速解读不包含推广链接；文章正文只链接到站内页面。</p>
+
+  <p>如对商业关系有疑问，请联系 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>。</p>
+</ProsePage>

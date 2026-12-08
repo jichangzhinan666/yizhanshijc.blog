@@ -1,0 +1,137 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import BrandMark from '../../components/BrandMark.astro';
+import { brands } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { formatDateZh, isoDate, summarize, yuan } from '../../lib/format';
+import { articleLd, faqLd } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles', ({ data }) => !data.draft);
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const path = `/articles/${entry.id}/`;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const related = d.relatedArticles.map((id) => all.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a);
+const relBrands = d.relatedBrands.map((s) => brands.find((b) => b.slug === s)!).filter(Boolean);
+const charCount = (entry.body ?? '').replace(/[^一-龥]/g, '').length;
+const readMin = Math.max(3, Math.round(charCount / 400));
+---
+<BaseLayout
+  title={d.seoTitle}
+  description={d.description}
+  path={path}
+  ogType="article"
+  publishedTime={isoDate(d.publishDate)}
+  modifiedTime={isoDate(d.updatedDate)}
+  breadcrumbs={[{ name: '原创文章', href: '/guides/' }, { name: d.title, href: path }]}
+  jsonLd={[articleLd({ title: d.title, description: d.description, path, published: isoDate(d.publishDate), modified: isoDate(d.updatedDate) }), ...(d.faq.length ? [faqLd(d.faq)] : [])]}
+>
+  <header class="page-hero">
+    <div class="container article-head">
+      <p class="kicker">{d.category}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <div class="meta-line">
+        <span>作者：<a href="/author/anan/">{SITE.author}</a></span>
+        <span>发布：<time datetime={isoDate(d.publishDate)}>{formatDateZh(d.publishDate)}</time></span>
+        <span>最近实质更新：<time datetime={isoDate(d.updatedDate)}>{formatDateZh(d.updatedDate)}</time></span>
+        <span>约 {charCount} 字 · 阅读 {readMin} 分钟</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container article-layout">
+    <aside class="article-aside">
+      {toc.length > 0 && (
+        <nav class="card card-flat toc" aria-label="文章目录" id="toc">
+          <p class="kicker">目录</p>
+          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+    </aside>
+
+    <article class="article-body">
+      <details class="mobile-toc card card-flat">
+        <summary>本文目录</summary>
+        <ol>{toc.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+      <div class="prose"><Content /></div>
+
+      {d.faq.length > 0 && (
+        <section class="article-faq" aria-labelledby="faq-h">
+          <h2 id="faq-h">常见问题</h2>
+          <FaqList items={d.faq} />
+        </section>
+      )}
+
+      <section class="article-footer">
+        <div class="note">
+          <p><b>资料与披露：</b>本文数据来自本站品牌资料库（整理日期 {SITE.dataCollectedFrom} 至 {SITE.dataDate}），价格以官网结算页为准。本站使用推广链接，可能获得返利，详见 <a href="/disclosure/">商业关系披露</a>。发现错误请 <a href="/contact/">联系纠错</a>。</p>
+        </div>
+        {relBrands.length > 0 && (
+          <>
+            <h2>文中提到的品牌</h2>
+            <ul class="rel-brands">
+              {relBrands.map((b) => {
+                const s = summarize(b);
+                return <li><BrandMark brand={b} /><div><a href={`/brands/${b.slug}/`}><b>{b.name}</b></a><span class="small muted">{s.entryMonthly !== null ? `${yuan(s.entryMonthly)}/月起 · ` : ''}{b.nodeTotal} 个节点</span></div></li>;
+              })}
+            </ul>
+          </>
+        )}
+        {related.length > 0 && (
+          <>
+            <h2>相关文章</h2>
+            <div class="cards">{related.map((a) => <a class="card card-link" href={`/articles/${a.id}/`}><span class="badge badge-accent">{a.data.category}</span><h3 style="margin-top:8px;font-size:17px">{a.data.title}</h3></a>)}</div>
+          </>
+        )}
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+<style>
+  .article-head { max-width: 980px; }
+  .article-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 48px; padding-top: 32px; padding-bottom: 64px; align-items: start; }
+  .article-aside { position: sticky; top: 110px; }
+  .toc ol { list-style: none; padding: 0; margin: 6px 0 0; font-size: 14px; line-height: 1.6; }
+  .toc li { margin: 6px 0; }
+  .toc li.d3 { padding-left: 14px; font-size: 13.5px; }
+  .toc a { text-decoration: none; color: var(--muted); display: block; border-left: 2px solid transparent; padding-left: 8px; }
+  .toc a.active, .toc a:hover { color: var(--brand); border-left-color: var(--accent); }
+  .mobile-toc { display: none; margin-bottom: 20px; }
+  .mobile-toc summary { cursor: pointer; font-weight: 700; color: var(--brand); }
+  .mobile-toc ol { margin: 8px 0 0; padding-left: 1.3em; }
+  @media (max-width: 1024px) { .article-layout { grid-template-columns: 1fr; gap: 0; } .article-aside { display: none; } .mobile-toc { display: block; } }
+  .article-body { min-width: 0; max-width: 800px; }
+  .article-body :global(.prose table) { display: block; overflow-x: auto; white-space: normal; border: 1px solid var(--border); border-radius: var(--radius); }
+  .article-body :global(.prose th) { white-space: nowrap; }
+  .article-faq, .article-footer { margin-top: 40px; }
+  .article-footer h2 { margin-top: 32px; font-size: 22px; }
+  .rel-brands { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+  .rel-brands li { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
+  .rel-brands li div { display: flex; flex-direction: column; min-width: 0; }
+  .rel-brands a { text-decoration: none; }
+</style>
+<script>
+  // 目录滚动定位高亮
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#toc a'));
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((x): x is HTMLElement => !!x);
+  if ('IntersectionObserver' in window && targets.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          links.forEach((l) => l.classList.toggle('active', decodeURIComponent(l.hash.slice(1)) === e.target.id));
+        }
+      }
+    }, { rootMargin: '-100px 0px -70% 0px' });
+    targets.forEach((t) => io.observe(t));
+  }
+</script>

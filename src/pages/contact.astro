@@ -1,0 +1,29 @@
+---
+import ProsePage from '../layouts/ProsePage.astro';
+import { SITE } from '../data/site';
+---
+<ProsePage
+  title="联系方式与资料纠错"
+  h1="联系一站式机场"
+  kicker="Contact"
+  crumb="联系方式"
+  description="联系一站式机场作者啊南：资料纠错、品牌公告线索、测速资料提交与合作咨询，邮箱 jichangzhinan666@gmail.com。"
+  path="/contact/"
+  updated={SITE.launchDate}
+>
+  <h2>邮箱</h2>
+  <p class="lede"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <p>本站不提供在线表单，以避免收集不必要的个人信息。</p>
+
+  <h2>适合发送的内容</h2>
+  <ul>
+    <li><b>资料纠错：</b>请附页面地址与可核对来源；</li>
+    <li><b>品牌公告与价格变化：</b>请附公告链接或官网截图（遮盖个人信息）；</li>
+    <li><b>测速资料：</b>请注明测试时间、地区（可到省级）、运营商与工具；</li>
+    <li><b>合作咨询：</b>任何合作都会按 <a href="/disclosure/">商业关系披露</a> 公开说明，且不接受以删除资料为条件的合作。</li>
+  </ul>
+
+  <h2>请不要发送</h2>
+  <p>账号密码、订阅链接、支付凭证等敏感信息。本站不会向你索要这些信息。</p>
+  <p>本站不是任何机场品牌的官方客服，购买、连接与退款问题请联系对应品牌的官方客服。</p>
+</ProsePage>

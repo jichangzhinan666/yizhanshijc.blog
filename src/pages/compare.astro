@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { brands } from '../data/brands';
+import { SITE } from '../data/site';
+import { summarize, yuan } from '../lib/format';
+import { webPageLd } from '../lib/schema';
+
+const path = '/compare/';
+const defaults = ['lingdongyun', 'twilight', 'flyv', 'kuajie'];
+
+const rowsFor = (slug: string) => {
+  const b = brands.find((x) => x.slug === slug)!;
+  const s = summarize(b);
+  return {
+    slug: b.slug,
+    name: b.name,
+    cells: {
+      entry: `${s.entryName}：${s.entryMonthly !== null ? yuan(s.entryMonthly) + '/月' : '—'}，${s.entryGb} GB`,
+      maxgb: `${s.maxGb} GB/月`,
+      pergb: s.bestPerGb !== null ? `${yuan(s.bestPerGb)}（${s.bestPerGbLabel}）` : '—',
+      cycles: s.cyclesOffered.join('、'),
+      mini: s.annualMini ? `${s.annualMini.name}：${yuan(s.annualMini.prices.year!)}/年，${s.annualMini.gb} GB/月` : '无',
+      onetime: b.plans.some((p) => p.kind === 'oneTime') ? `${b.plans.filter((p) => p.kind === 'oneTime').length} 档` : '无',
+      line: b.lineType,
+      nodes: `${b.nodeTotal} 个｜${b.regions.map((r) => r.name).join('、')}`,
+      protocols: b.protocols.join('、'),
+      multiplier: b.multiplier,
+      traffic: b.trafficRules[0],
+      devices: b.devices,
+      platforms: b.platforms.join('、'),
+      sub: b.subscriptionPolicy,
+      refund: b.support.refund,
+      payments: b.support.payments,
+      support: `${b.support.channels}${b.support.hours ? '｜' + b.support.hours : ''}`,
+      coupon: b.coupon ? `${b.coupon.code}（${b.coupon.discount}）${b.coupon.excludes ? '，不适用 ' + b.coupon.excludes : ''}` : '无',
+      tests: b.tests.length ? b.tests.map((t) => (t.kind === 'broadband' ? `延迟图 ${t.slot}` : t.kind === 'manual' ? `站长实测 ${t.sortDate}` : `品牌方测速 ${t.sortDate}`)).join('；') : '暂无',
+      founded: b.founded ?? '未注明',
+    },
+  };
+};
+
+const FIELDS: [string, string][] = [
+  ['entry', '入门套餐'], ['maxgb', '最大月流量'], ['pergb', '最低每 GB'], ['cycles', '付款周期'], ['mini', '年付小包'], ['onetime', '不限时流量包'],
+  ['line', '线路（品牌宣称）'], ['nodes', '节点与地区'], ['protocols', '协议'], ['multiplier', '倍率'], ['traffic', '流量重置'],
+  ['devices', '设备数'], ['platforms', '支持系统'], ['sub', '第三方客户端'], ['refund', '退款'], ['payments', '付款方式'], ['support', '客服'],
+  ['coupon', '优惠码'], ['tests', '测速记录'], ['founded', '成立时间'],
+];
+const all = brands.map((b) => rowsFor(b.slug));
+const initial = defaults.map((s) => all.find((r) => r.slug === s)!);
+---
+<BaseLayout
+  title="机场品牌比较中心：2–4 家机场套餐与条款并排对比"
+  description="机场品牌比较器：任选 2–4 家机场品牌，并排比较入门价格、每 GB 成本、付款周期、线路、节点、协议、倍率、设备数、客户端、退款、付款方式、优惠码与测速记录。"
+  path={path}
+  breadcrumbs={[{ name: '品牌比较', href: path }]}
+  jsonLd={[webPageLd('机场品牌比较中心', path, '机场品牌比较')]}
+>
+  <PageHero kicker="Compare" title="机场品牌比较中心" lede="选择 2–4 家品牌，在同一张表里对照价格与条款。默认展示编辑推荐中的 4 家；比较结果不代表优劣排序。" updated={SITE.dataDate} />
+
+  <section class="section-tight">
+    <div class="container">
+      <fieldset class="card picker" id="picker">
+        <legend>选择要比较的品牌（2–4 家）</legend>
+        <div class="pick-grid">
+          {brands.map((b) => <label class="check"><input type="checkbox" value={b.slug} checked={defaults.includes(b.slug)} /> {b.name}</label>)}
+        </div>
+        <p class="small muted" id="pick-msg" aria-live="polite">已选择 {defaults.length} 家。</p>
+      </fieldset>
+
+      <div class="table-wrap compare-wrap">
+        <table id="compare-table">
+          <thead><tr><th scope="col">项目</th>{initial.map((r) => <th scope="col"><a href={`/brands/${r.slug}/`}>{r.name}</a></th>)}</tr></thead>
+          <tbody>
+            {FIELDS.map(([k, label]) => (
+              <tr><th scope="row">{label}</th>{initial.map((r) => <td>{r.cells[k as keyof typeof r.cells]}</td>)}</tr>
+            ))}
+          </tbody>
+          <caption>全部资料来自作者提供的品牌资料，核实状态为“作者提供 / 待核实”。价格以官网结算页为准。</caption>
+        </table>
+      </div>
+      <div class="note" style="margin-top:16px"><p>比较提醒：倍率、流量重置时点、退款规则和优惠码适用范围不同，不能只看单价；测速记录口径不同（客户端延迟 / IPCheck / 品牌方测速），不能直接横向比较。</p></div>
+    </div>
+  </section>
+
+  <script type="application/json" id="compare-data" set:html={JSON.stringify({ all, fields: FIELDS })} />
+</BaseLayout>
+<style>
+  .picker { border: 1px solid var(--border); margin: 0 0 20px; }
+  .picker legend { font-weight: 700; color: var(--brand); padding: 0 6px; }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 2px 12px; }
+  .picker p { margin: 8px 0 0; }
+  .compare-wrap table { min-width: 720px; table-layout: fixed; }
+  .compare-wrap th[scope="row"] { width: 130px; white-space: normal; position: sticky; left: 0; z-index: 1; }
+  .compare-wrap td { font-size: 14px; word-break: break-word; }
+</style>
+<script>
+  type Row = { slug: string; name: string; cells: Record<string, string> };
+  const { all, fields } = JSON.parse(document.getElementById('compare-data')!.textContent!) as { all: Row[]; fields: [string, string][] };
+  const table = document.getElementById('compare-table') as HTMLTableElement;
+  const msg = document.getElementById('pick-msg')!;
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('#picker input[type=checkbox]'));
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function render(slugs: string[]) {
+    const rows = slugs.map((s) => all.find((r) => r.slug === s)!).filter(Boolean);
+    table.tHead!.innerHTML = '<tr><th scope="col">项目</th>' + rows.map((r) => `<th scope="col"><a href="/brands/${r.slug}/">${esc(r.name)}</a></th>`).join('') + '</tr>';
+    table.tBodies[0].innerHTML = fields.map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${rows.map((r) => `<td>${esc(r.cells[k] ?? '')}</td>`).join('')}</tr>`).join('');
+  }
+  function selected() { return boxes.filter((b) => b.checked).map((b) => b.value); }
+  function update(e?: Event) {
+    let sel = selected();
+    if (sel.length > 4 && e?.target instanceof HTMLInputElement) { e.target.checked = false; sel = selected(); msg.textContent = '最多比较 4 家品牌。'; }
+    else msg.textContent = sel.length < 2 ? `已选择 ${sel.length} 家，请至少选择 2 家。` : `已选择 ${sel.length} 家。`;
+    if (sel.length >= 2) render(sel);
+  }
+  // 支持 ?brands=a,b,c 预选（该参数页面带 canonical，不会产生重复索引）
+  const pre = new URLSearchParams(location.search).get('brands');
+  if (pre) {
+    const list = pre.split(',').filter((s) => all.some((r) => r.slug === s)).slice(0, 4);
+    if (list.length >= 2) boxes.forEach((b) => (b.checked = list.includes(b.value)));
+  }
+  boxes.forEach((b) => b.addEventListener('change', update));
+  update();
+</script>

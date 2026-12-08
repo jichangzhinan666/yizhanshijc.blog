@@ -1,0 +1,6 @@
+# www → 主域名 的跳转请在 Cloudflare 控制台用 Redirect Rule（或 Bulk Redirect）配置，
+# Pages 的 _redirects 只能匹配路径，不能匹配主机名。详见 docs/deployment-guide.md。
+/index.html  /  301
+/home  /  301
+/recommend  /airport-recommendation/  301
+/airport  /airport-recommendation/  301

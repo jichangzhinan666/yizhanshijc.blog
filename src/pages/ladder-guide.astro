@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import { faqByGroup } from '../data/faq';
+import { SITE } from '../data/site';
+import { faqLd, webPageLd } from '../lib/schema';
+
+const path = '/ladder-guide/';
+const faq = faqByGroup('ladder');
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const reading = ['what-is-ladder-airport-vpn-proxy', 'airport-ladder-buying-guide-2027', 'how-to-read-speed-test-data', 'airport-buying-risk-checklist']
+  .map((id) => all.find((a) => a.id === id)!).filter(Boolean);
+---
+<BaseLayout
+  title="梯子推荐与梯子使用指南：梯子是什么、怎么选、怎么用"
+  description="梯子推荐与梯子使用指南：解释梯子是什么、梯子和 VPN 的区别、机场与梯子的关系，以及梯子怎么选、价格怎么比较、使用前需要了解的客户端、订阅链接、流量与风险。适合第一次了解梯子的读者。"
+  path={path}
+  breadcrumbs={[{ name: '梯子指南', href: path }]}
+  jsonLd={[webPageLd('梯子知识与选购指南', path, '梯子是什么、梯子怎么选、梯子使用指南'), faqLd(faq)]}
+>
+  <PageHero kicker="Ladder Guide" title="梯子使用指南：梯子是什么、梯子推荐怎么看" lede="“梯子”是中文网络里对跨境网络代理工具的俗称。这份指南用尽量少的术语解释梯子的几种形态、怎么比较梯子服务，以及使用前应该理解的规则与风险。" updated={SITE.launchDate} />
+
+  <div class="container guide">
+    <nav class="card card-flat guide-toc" aria-label="本页目录">
+      <p class="kicker">目录</p>
+      <ol>
+        <li><a href="#what">梯子是什么</a></li>
+        <li><a href="#types">梯子的三种常见形态</a></li>
+        <li><a href="#choose">梯子怎么选：六个判断点</a></li>
+        <li><a href="#price">梯子价格怎么比较</a></li>
+        <li><a href="#use">梯子使用指南：上手前要懂的概念</a></li>
+        <li><a href="#risk">风险与合规提醒</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <h2 id="what">梯子是什么</h2>
+      <p>“梯子”是对跨境网络代理工具的统称，比喻“翻过一道墙”。从技术上说，它让你的设备先连接到位于其他地区的服务器，再由服务器代为访问目标网站。所以，网站看到的访问来源是服务器所在地区，而不是你本人所在的网络。</p>
+      <p>决定使用体验的，不是“梯子”这个名称本身，而是三件事：服务器（节点）在哪里、你的设备到服务器之间走什么线路、服务商按什么规则收费和提供售后。</p>
+
+      <h2 id="types">梯子的三种常见形态</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>形态</th><th>典型方式</th><th>计费</th><th>适合</th></tr></thead>
+          <tbody>
+            <tr><td>机场（订阅制代理）</td><td>服务商维护多地区节点，用户用客户端或订阅链接连接</td><td>按每月流量套餐，月付至三年付不等</td><td>想要多地区节点、按用量付费的普通用户</td></tr>
+            <tr><td>VPN 应用</td><td>系统层建立加密隧道，通常全局转发</td><td>多按时长订阅，常不限流量</td><td>需要整机流量统一走隧道的场景</td></tr>
+            <tr><td>自建服务器</td><td>自行租用海外服务器并部署代理程序</td><td>服务器租金 + 流量费</td><td>有技术能力、愿意自行维护的用户</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>本站研究的对象是第一种——机场。它和 VPN 的区别，以及 Shadowsocks、VLESS、Trojan、Hysteria2 等协议的概念，详见 <a href="/articles/what-is-ladder-airport-vpn-proxy/">梯子是什么？机场、VPN 与网络代理服务的区别</a>。</p>
+
+      <h2 id="choose">梯子怎么选：六个判断点</h2>
+      <h3>1. 先估算流量，再看价格</h3>
+      <p>机场按每月流量定价，未用完的流量通常不结转。浏览网页与 AI 对话消耗很少，高清视频是流量大户。可以用 <a href="/tools/#traffic">流量需求预算工具</a> 粗略估算。</p>
+      <h3>2. 看节点地区是否覆盖你的用途</h3>
+      <p>本站收录的 20 家品牌大多覆盖香港、台湾、日本、新加坡、美国，但各地区节点数差别不小。例如梯子云最新实测图中日本只有 1 个节点。</p>
+      <h3>3. 把“线路类型”当作品牌宣称</h3>
+      <p>IEPL、IPLC 指国际专线，BGP 中转指经由多线机房转发。这些通常来自品牌自述，本站无法独立核验；同一品牌不同档位的线路也可能不同。</p>
+      <h3>4. 分清测速数据的来源</h3>
+      <p>客户端延迟、Cloudflare 测速和品牌方机器人测速的口径完全不同，也都只是某个时刻的结果。看 <a href="/speed-tests/">测速研究中心</a> 时请先看来源标签。</p>
+      <h3>5. 读退款和付款条款</h3>
+      <p>本站资料中，有品牌写明“不支持退款”，也有品牌写明“支持不满意退款”。付款方式从“仅支付宝”到“支付宝、微信、USDT”不等。</p>
+      <h3>6. 确认客户端方式</h3>
+      <p>收录的品牌都以官方客户端为主；如需导入 Clash 等第三方客户端，大多需要联系客服获取订阅链接。iOS 有时需要特定客户端。</p>
+
+      <h2 id="price">梯子价格怎么比较</h2>
+      <p>比较梯子价格时，“月付多少钱”只是起点。更公平的比较是 <b>每 GB 成本 = 周期总价 ÷ 月数 ÷ 每月流量</b>。以本站资料为例：入门月付集中在 ¥19–30，但每 GB 成本可以相差一倍以上；年付通常是月付 ×12 的 80%–85%，个别品牌低至约 55%。</p>
+      <p>同时要注意不能直接比较的因素：倍率（1x 以外的节点会多扣流量）、流量重置时点（自然月 / 购买日 / 每 30 天）、优惠码适用范围、退款规则。完整价格表见 <a href="/pricing/">机场套餐价格比较</a>，月付与年付的取舍见 <a href="/articles/monthly-vs-yearly-plan-pricing/">月付和年付怎么选</a>。</p>
+
+      <h2 id="use">梯子使用指南：上手前要懂的概念</h2>
+      <ul>
+        <li><b>客户端：</b>连接节点的软件。官方客户端通常账号登录即可使用；第三方客户端需要导入订阅链接。</li>
+        <li><b>订阅链接：</b>包含节点配置的地址，相当于账号凭证，不要发给他人，也不要购买网上出售的“订阅链接”。</li>
+        <li><b>分流规则：</b>决定哪些网站走代理、哪些直连，客户端一般已内置。</li>
+        <li><b>节点切换：</b>不同地区适合不同用途；“自动选择”和“故障转移”是客户端的策略，不是真实节点。</li>
+        <li><b>流量与重置：</b>上传和下载通常都计入流量；到期日与重置日以账户显示为准。</li>
+      </ul>
+      <p>本站不提供具体的翻墙配置教程。安装与连接问题请以品牌官方客服的指引为准。</p>
+
+      <h2 id="risk">风险与合规提醒</h2>
+      <p>请在了解并遵守所在地法律法规及相关平台条款的前提下使用网络服务。机场属于预付费服务，存在服务中断、政策变化（例如 2026-11-06 收录的“暂停第三方订阅链接”公告）和退款困难等风险。完整的购买前检查项见 <a href="/articles/airport-buying-risk-checklist/">风险检查清单</a>。</p>
+    </div>
+  </div>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Reading</span><h2>梯子知识延伸阅读</h2></div></div>
+      <div class="cards">{reading.map((a) => <a class="card card-link" href={`/articles/${a.id}/`}><span class="badge badge-accent">{a.data.category}</span><h3 style="margin-top:8px">{a.data.title}</h3><p class="small muted">{a.data.summary}</p></a>)}</div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container grid-12">
+      <div class="span-4"><h2>梯子常见问题</h2></div>
+      <div class="span-8"><FaqList items={faq} /></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .guide { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; padding-top: 32px; padding-bottom: 40px; align-items: start; }
+  .guide-toc { position: sticky; top: 110px; }
+  .guide-toc ol { padding-left: 1.2em; margin: 6px 0 0; font-size: 14.5px; }
+  .guide-toc li { margin: 5px 0; }
+  .guide .prose h2:first-child { margin-top: 0; border-top: 0; }
+  @media (max-width: 1024px) { .guide { grid-template-columns: 1fr; gap: 20px; } .guide-toc { position: static; } }
+</style>

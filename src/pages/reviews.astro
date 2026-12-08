@@ -1,0 +1,33 @@
+---
+import ProsePage from '../layouts/ProsePage.astro';
+import { brands } from '../data/brands';
+import { SITE } from '../data/site';
+
+const manual = brands.flatMap((b) => b.tests.filter((t) => t.kind === 'manual').map((t) => ({ b, t })));
+---
+<ProsePage
+  title="作者使用体验档案"
+  h1="作者使用体验档案"
+  kicker="Experience Log"
+  crumb="使用体验档案"
+  description="一站式机场作者使用体验档案：记录作者啊南提供的机场购买、使用与长期观察记录。目前尚未收到作者的个人使用记录，本页如实说明并列出待确认的站长实测资料。"
+  path="/reviews/"
+  noindex
+  lede="这个栏目用于公开作者啊南真实的购买与使用记录。为了不把资料整理冒充成亲身体验，本页在收到真实记录之前保持“待补充”状态，且暂不允许搜索引擎收录。"
+  updated={SITE.launchDate}
+>
+  <h2>当前状态：待作者提供记录</h2>
+  <p>截至 {SITE.launchDate}，作者尚未向本站提供个人购买凭证、使用时长或长期观察记录。因此：</p>
+  <ul>
+    <li>本站所有页面都不包含“作者亲测”“长期使用”类结论；</li>
+    <li>品牌页面中的“编辑研究笔记”是基于资料的分析，不是使用体验；</li>
+    <li>本栏目暂设为 noindex，避免低价值页面进入搜索结果。</li>
+  </ul>
+
+  <h2>资料中标注为“站长实测”的记录</h2>
+  <p>资料中有 {manual.length} 条标注为“站长实测”的测速记录。在作者确认测试者身份之前，本站将其作为测速资料展示，而不作为作者使用经验：</p>
+  <ul>{manual.map(({ b, t }) => <li><a href={`/brands/${b.slug}/#tests`}>{b.name}</a>：{t.datetime}，{t.tool}</li>)}</ul>
+
+  <h2>收录使用记录的标准</h2>
+  <p>每条使用记录将至少包括：购买日期与套餐、使用时长、所在地区与运营商（可概括到省级）、主要用途、遇到的问题与客服处理结果，以及可公开的截图（敏感信息遮盖后）。记录一旦发布，后续变化以追加方式更新，不覆盖原记录。</p>
+</ProsePage>

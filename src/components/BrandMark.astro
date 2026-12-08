@@ -1,0 +1,7 @@
+---
+import type { Brand } from '../data/types';
+import { markColor, monogram } from '../lib/format';
+interface Props { brand: Pick<Brand, 'name' | 'no'>; size?: 'md' | 'lg' }
+const { brand, size = 'md' } = Astro.props;
+---
+<span class:list={['mark', size === 'lg' && 'mark-lg']} style={`background:${markColor(brand.no)}`} role="img" aria-label={`${brand.name} 文字标识（品牌 LOGO 待作者提供）`} title="品牌 LOGO 待作者提供，暂以文字标识显示">{monogram(brand)}</span>

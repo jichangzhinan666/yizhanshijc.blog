@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { brands } from '../data/brands';
+import { news, NEWS_TYPES } from '../data/news';
+import { webPageLd } from '../lib/schema';
+
+const path = '/news/';
+const items = [...news].sort((a, b) => b.date.localeCompare(a.date));
+const nameOf = (s: string) => brands.find((b) => b.slug === s)?.name ?? s;
+---
+<BaseLayout
+  title="机场最新资讯：品牌动态、套餐更新与服务公告"
+  description="机场最新资讯与机场品牌动态：记录本站收录的品牌资料更新、测速资料整理、服务公告与资料更正。每条资讯注明来源、真实日期、核实状态与相关品牌，不发布未经证实的消息。"
+  path={path}
+  breadcrumbs={[{ name: '资讯', href: path }]}
+  jsonLd={[webPageLd('机场最新资讯', path, '机场最新资讯')]}
+>
+  <PageHero kicker="News & Updates" title="机场最新资讯与品牌动态" lede="这里只收录有明确来源的动态：品牌资料收录、套餐与价格变化、服务公告、测速资料更新和资料更正。没有可靠来源时宁可空缺，也不为填版面发布新闻。" updated={items[0].date} />
+
+  <section class="section-tight">
+    <div class="container news-wrap">
+      <div class="news-filter" role="group" aria-label="按资讯类型筛选">
+        <button type="button" class="chip is-on" data-type="" aria-pressed="true">全部（{items.length}）</button>
+        {NEWS_TYPES.map((t) => <button type="button" class="chip" data-type={t} aria-pressed="false">{t}</button>)}
+      </div>
+      <div class="news-list">
+        {items.map((n) => (
+          <article class="card news-item" id={n.id} data-type={n.type}>
+            <div class="meta-line"><time datetime={n.date}>{n.date}</time><span>{n.type}</span><StatusBadge status={n.status} /></div>
+            <h2>{n.title}</h2>
+            {n.body.map((p) => <p>{p}</p>)}
+            <p class="small muted"><b>来源：</b>{n.source}</p>
+            {n.brands.length > 0 && <p class="small"><b>相关品牌：</b>{n.brands.map((s, i) => <>{i > 0 && '、'}<a href={`/brands/${s}/`}>{nameOf(s)}</a></>)}</p>}
+          </article>
+        ))}
+      </div>
+      <div class="note note-data"><p>价格变化类资讯需要可对照的历史价格。本站的价格基线建立于 2026-12-07，此后发现的价格调整会与该基线对照后发布。如有品牌公告或资料更正线索，请发送至 <a href="/contact/">联系邮箱</a>。</p></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .news-wrap { max-width: 900px; display: flex; flex-direction: column; gap: 18px; padding-bottom: 40px; }
+  .news-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--border-strong); background: #fff; color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13.5px; cursor: pointer; min-height: 34px; }
+  .chip.is-on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .news-list { display: flex; flex-direction: column; gap: 16px; }
+  .news-item h2 { font-size: 22px; margin: 8px 0; }
+  .news-item { scroll-margin-top: 100px; }
+</style>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.news-filter .chip');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    chips.forEach((x) => { x.classList.remove('is-on'); x.setAttribute('aria-pressed', 'false'); });
+    c.classList.add('is-on'); c.setAttribute('aria-pressed', 'true');
+    document.querySelectorAll<HTMLElement>('.news-item').forEach((n) => n.classList.toggle('hidden', !!c.dataset.type && n.dataset.type !== c.dataset.type));
+  }));
+</script>

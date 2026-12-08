@@ -1,0 +1,50 @@
+---
+import type { Brand } from '../data/types';
+import BrandMark from './BrandMark.astro';
+import { summarize, yuan } from '../lib/format';
+interface Props { brand: Brand; showRank?: boolean }
+const { brand: b, showRank = false } = Astro.props;
+const s = summarize(b);
+const hasTests = b.tests.length > 0;
+---
+<article class="card brand-card" data-brand={b.slug}>
+  <div class="bc-top">
+    <BrandMark brand={b} />
+    <div class="bc-title">
+      <h3><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+      <p class="small muted">{b.nameEn ?? b.aliases?.join(' / ') ?? ''}{b.founded ? ` · ${b.founded}成立` : ''}</p>
+    </div>
+    {showRank && <span class="badge badge-accent bc-rank" title="作者编辑推荐顺序，非客观测试排名">编辑推荐 #{b.editorialRank}</span>}
+  </div>
+  <dl class="bc-facts">
+    <div><dt>入门月付</dt><dd class="num">{s.entryMonthly !== null ? yuan(s.entryMonthly) : '—'}<small> / {s.entryGb} GB</small></dd></div>
+    <div><dt>最大月流量</dt><dd class="num">{s.maxGb} GB</dd></div>
+    <div><dt>最低每 GB</dt><dd class="num">{s.bestPerGb !== null ? yuan(s.bestPerGb) : '—'}</dd></div>
+    <div><dt>节点</dt><dd>{b.nodeTotal} 个 · {b.regions.length} 地区</dd></div>
+  </dl>
+  <p class="small bc-line">{b.lineType}</p>
+  <p class="small bc-fit"><b>适合：</b>{b.editorial.fitFor[0]}</p>
+  <div class="badges">
+    {hasTests ? <span class="badge badge-data">有测速记录 {b.tests.length}</span> : <span class="badge">暂无测速</span>}
+    {b.tags.includes('noRefund') && <span class="badge badge-warn">资料写明不退款</span>}
+    <span class="badge">资料：作者提供</span>
+  </div>
+  <a class="bc-more" href={`/brands/${b.slug}/`}>阅读 {b.name} 研究资料 →</a>
+</article>
+<style>
+  .brand-card { display: flex; flex-direction: column; gap: 10px; }
+  .bc-top { display: flex; gap: 12px; align-items: flex-start; }
+  .bc-title { flex: 1; min-width: 0; }
+  .bc-title h3 { font-size: 19px; margin: 0; }
+  .bc-title h3 a { text-decoration: none; }
+  .bc-title p { margin: 0; }
+  .bc-rank { flex-shrink: 0; }
+  .bc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .bc-facts div { min-width: 0; }
+  .bc-facts dt { font-size: 12px; color: var(--muted); }
+  .bc-facts dd { margin: 0; font-weight: 700; color: var(--brand); font-size: 15.5px; }
+  .bc-facts small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .bc-line, .bc-fit { margin: 0; }
+  .bc-line { color: var(--muted); }
+  .bc-more { margin-top: auto; font-weight: 600; font-size: 14.5px; text-decoration: none; }
+</style>

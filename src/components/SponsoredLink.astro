@@ -1,0 +1,13 @@
+---
+/** 推广链接：统一 rel="sponsored nofollow noopener"，并在按钮旁标注推广性质 */
+interface Props { href: string; label?: string; variant?: 'primary' | 'ghost'; small?: boolean }
+const { href, label = '访问入口', variant = 'primary', small = false } = Astro.props;
+---
+<span class="sp-wrap">
+  <a class:list={['btn', variant === 'primary' ? 'btn-primary' : 'btn-ghost', small && 'btn-sm']} href={href} rel="sponsored nofollow noopener" target="_blank">{label}<span aria-hidden="true">↗</span></a>
+  <span class="sp-note">推广链接</span>
+</span>
+<style>
+  .sp-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sp-note { font-size: 12px; color: var(--muted); border: 1px dashed var(--border-strong); padding: 1px 6px; border-radius: 4px; }
+</style>

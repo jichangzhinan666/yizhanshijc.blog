@@ -1,0 +1,102 @@
+import type { BrandInput } from './helpers';
+import { LAST_CHECKED } from './helpers';
+
+const brand: BrandInput = {
+  no: 20,
+  slug: 'u1s1',
+  name: 'U1S1（有一说一）',
+  nameEn: 'U1S1',
+  aliases: ['有一说一'],
+  founded: '2023 年',
+  overview:
+    'U1S1（有一说一）成立于 2023 年，是大流量档位的专线机场（BGP 三网智能优化 + IEPL 专线出口），节点除亚太五地外还包括英国、德国、法国。套餐名称口语化（如“普通人真够了包”），价格与全球云逐项相同。',
+  positioning: '大流量档位的专线机场，最低 ¥20/月含 120 GB，最高每月 1500 GB',
+  claimedAdvantage: '大流量（最高每月 1500 GB），每两个月额外增加 200 兆带宽（品牌说明）',
+  claimedAudience: ['流量用得多的人', '需要多出口地区的人', '多台设备一起用的人'],
+  affiliateUrl: 'https://pkdj7.vipaff.cc/#/?code=YChFoeTg',
+  regions: [
+    { name: '香港', nodes: 20 },
+    { name: '日本', nodes: 10 },
+    { name: '新加坡', nodes: 10 },
+    { name: '美国', nodes: 10 },
+    { name: '台湾', nodes: null },
+    { name: '欧洲（英/德/法）', nodes: null },
+  ],
+  nodeTotal: '50+',
+  nodeNote: '2026-08-11 测试档案共 61 个：香港 20、日本 10、新加坡 10、美国 10、泰国 1、土耳其 1、其他 9',
+  lineType: 'BGP 三网智能优化 + IEPL 专线出口',
+  protocols: ['Shadowsocks', 'VLESS'],
+  multiplier: '1x',
+  plans: [
+    { name: '普通人真够了包', kind: 'cycle', gb: 120, prices: { month: 20, quarter: 54, half: 102, year: 192 } },
+    { name: '你以为用不到包', kind: 'cycle', gb: 300, prices: { month: 40, quarter: 108, half: 204, year: 384 } },
+    { name: '瘾大就拉满包', kind: 'cycle', gb: 700, prices: { month: 100, quarter: 270, half: 510, year: 960 } },
+    { name: '我全都要包', kind: 'cycle', gb: 1500, prices: { month: 180, quarter: 486, half: 918, year: 1728 } },
+    { name: '就是好用包', kind: 'annualMini', gb: 60, prices: { year: 96 } },
+    { name: '定制包', kind: 'dedicated', gb: null, prices: { month: 600 }, note: '流量按需定制' },
+  ],
+  longCycleNote: '季付 9 折、半年付 85 折、年付 8 折',
+  trafficRules: ['每自然月自动重置流量', '资料写明所有套餐不限速'],
+  devices: '不限同时在线设备数',
+  platforms: ['Windows', 'macOS', 'iOS', 'Android', '路由器'],
+  clientMode: '官方客户端，账号登录即可连接',
+  subscriptionPolicy: '购买套餐后联系客服，即可开通第三方客户端使用',
+  streaming: ['Netflix', 'Disney+', 'HBO', 'DAZN'],
+  ai: ['ChatGPT', 'Claude', 'Midjourney'],
+  unlockChecks: [],
+  coupon: { code: 'U1S1', discount: '8 折', rate: 0.8, excludes: '就是好用包' },
+  support: { channels: '工单、在线客服', hours: '工作时间在线', refund: '需通过工单咨询', payments: '支付宝、微信、USDT' },
+  tests: [
+    {
+      kind: 'vendor',
+      id: 'u1s1-2026-04-04-miaoko',
+      datetime: '2026-04-04 12:55',
+      sortDate: '2026-04-04',
+      tool: 'MiaoKo 测速机器人（32 线程）',
+      line: '珠海联通 9 Gbps 测试线路',
+      protocol: 'Shadowsocks',
+      nodes: 58,
+      regions: [
+        { region: '香港', nodes: 20, mbs: 53, mbps: 420, tls: 216 },
+        { region: '台湾', nodes: 5, mbs: 51, mbps: 411, tls: 251 },
+        { region: '日本', nodes: 10, mbs: 50, mbps: 398, tls: 254 },
+        { region: '新加坡', nodes: 10, mbs: 51, mbps: 408, tls: 246 },
+        { region: '美国', nodes: 10, mbs: 27, mbps: 216, tls: 344 },
+        { region: '马来西亚', nodes: 2, mbs: 11, mbps: 85, tls: 457 },
+        { region: '俄罗斯', nodes: 1, mbs: 10, mbps: 82, tls: 412 },
+      ],
+      anomalies: ['美国-10 节点速度为 0', '马来西亚-02 节点只有 1.84 KB/s', '图中前 3 行是订阅信息，不是节点，未计入'],
+    },
+  ],
+  editorial: {
+    summary:
+      'U1S1 的价格与全球云完全一致，但它的品牌方测速呈现出不同的画像：各地区速度中位数集中在约 400 Mbps，TLS 延迟中位数却普遍在 216–344 ms，明显高于其他品牌同口径数据。这是 2026-04-04 的旧数据，且节点构成与当前资料不一致，只能作为参考。',
+    highlights: [
+      '我全都要包 1500 GB 年付 ¥1728，约 ¥0.096/GB。',
+      '包含英国、德国、法国节点（品牌说明），并支持路由器。',
+      '2023 年成立，运营时间相对较长。',
+    ],
+    cautions: [
+      '品牌方测速 TLS 延迟中位数 216–457 ms，高于本站资料中同口径的其他品牌；数据为 2026-04-04，较旧。',
+      '节点构成在三处资料中不一致（地区列表、2026-08-11 档案、2026-04-04 测速）。',
+      '客服仅工作时间在线；退款需通过工单咨询。',
+      '“每两个月额外增加 200 兆带宽”为品牌说明，含义不明确。',
+    ],
+    fitFor: ['需要欧洲出口、且以下载带宽而非延迟为优先的读者', '路由器部署的大流量家庭'],
+    notFor: ['对延迟敏感的读者', '需要夜间客服的读者'],
+  },
+  faq: [
+    { q: 'U1S1 和全球云是什么关系？', a: '资料没有说明两者关系。本站只观察到两者四档周期套餐的流量与价格完全相同，其他条件（节点地区、流量包、客服）不同。' },
+    { q: 'U1S1 有欧洲节点吗？', a: '品牌资料写明有英国、德国、法国节点；但 2026-08-11 测试档案列出的是泰国、土耳其和“其他地区 9 个”，具体分布请向客服确认。' },
+    { q: 'U1S1 的流量什么时候重置？', a: '资料写明每自然月自动重置，而不是从购买日起算。月中购买时，首月可用天数会少于一个完整周期。' },
+  ],
+  fieldStatus: { plans: 'author', officialSite: 'unpublished', nodes: 'pending', coupon: 'author', thirdPartyClient: 'pending', serviceStatus: 'pending', refund: 'author', streaming: 'author' },
+  conflicts: [
+    '节点地区列表含台湾与欧洲；2026-08-11 档案（61 个）无台湾、有泰国与土耳其；2026-04-04 测速（58 个）含台湾 5、马来西亚 2、俄罗斯 1。',
+    '“每两个月额外增加 200 兆带宽”含义不明确。',
+  ],
+  sourceFile: '20_U1S1有一说一.md',
+  lastChecked: LAST_CHECKED,
+};
+
+export default brand;

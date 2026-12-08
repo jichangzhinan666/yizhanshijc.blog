@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { brands } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { BRAND_TAG_LABEL, type BrandTag } from '../../data/types';
+import { summarize } from '../../lib/format';
+import { itemListLd, webPageLd } from '../../lib/schema';
+
+const path = '/brands/';
+const tags = Object.keys(BRAND_TAG_LABEL) as BrandTag[];
+const count = (t: BrandTag) => brands.filter((b) => b.tags.includes(t)).length;
+const conflicts = brands.reduce((n, b) => n + b.conflicts.length, 0);
+---
+<BaseLayout
+  title="机场品牌大全：20 家机场品牌研究资料库"
+  description="机场品牌大全：一站式机场品牌资料库收录 20 家机场品牌，套餐价格、流量规则、节点地区、协议、客户端、退款与付款方式、测速记录与资料冲突，支持即时搜索、预算筛选与按特征分类。"
+  path={path}
+  breadcrumbs={[{ name: '品牌资料库', href: path }]}
+  jsonLd={[webPageLd('机场品牌资料库', path, '机场品牌资料'), itemListLd('机场品牌资料库', brands.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` })))]}
+>
+  <PageHero kicker="Brand Library" title="机场品牌大全与研究资料库" lede={`收录 ${brands.length} 家机场品牌的结构化资料。每个品牌页面都包含编辑研究笔记、完整价格表、测速记录、字段核实状态，以及 ${conflicts} 处已发现的资料冲突中属于该品牌的部分。`} updated={SITE.dataDate} />
+
+  <section class="section-tight" aria-labelledby="lib-filter-h">
+    <div class="container">
+      <h2 id="lib-filter-h" class="sr-only">筛选与排序</h2>
+      <form class="card filters" id="lib-form" onsubmit="return false">
+        <div class="field-row">
+          <div class="field"><label for="q">即时搜索</label><input id="q" type="search" placeholder="品牌名、线路、协议、系统…" /></div>
+          <div class="field"><label for="budget">入门月付不高于</label>
+            <select id="budget"><option value="">不限</option><option value="20">¥20</option><option value="25">¥25</option><option value="30">¥30</option></select></div>
+          <div class="field"><label for="sort">排序</label>
+            <select id="sort"><option value="no">编辑推荐顺序</option><option value="price">入门月付从低到高</option><option value="pergb">最低每 GB 从低到高</option><option value="maxgb">最大月流量从高到低</option></select></div>
+        </div>
+        <div class="tag-row" role="group" aria-label="按特征分类">
+          {tags.map((t) => <label class="check"><input type="checkbox" value={t} /> {BRAND_TAG_LABEL[t]} <span class="muted small">({count(t)})</span></label>)}
+        </div>
+        <p class="small muted" id="lib-count" aria-live="polite">显示全部 {brands.length} 家</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-top:0" aria-labelledby="lib-list-h">
+    <div class="container">
+      <h2 id="lib-list-h" class="sr-only">品牌列表</h2>
+      <div class="cards" id="brand-grid">
+        {brands.map((b) => {
+          const s = summarize(b);
+          return (
+            <div class="brand-cell" data-no={b.editorialRank} data-price={s.entryMonthly ?? 999} data-pergb={s.bestPerGb ?? 9} data-maxgb={s.maxGb} data-tags={b.tags.join(' ')}
+              data-search={`${b.name} ${b.nameEn ?? ''} ${(b.aliases ?? []).join(' ')} ${b.lineType} ${b.protocols.join(' ')} ${b.platforms.join(' ')} ${b.regions.map((r) => r.name).join(' ')}`.toLowerCase()}>
+              <BrandCard brand={b} showRank />
+            </div>
+          );
+        })}
+      </div>
+      <p id="empty" class="note hidden">没有符合条件的品牌，请减少筛选条件。</p>
+      <div class="note note-data" style="margin-top:24px">
+        <p>品牌 LOGO 尚未由作者提供，页面暂以文字标识显示，不使用任何仿制图标。资料整理自作者提供的 Markdown 文件，字段核实状态与冲突清单见各品牌页面及 <a href="/methodology/">研究方法</a>。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .filters { display: flex; flex-direction: column; gap: 12px; }
+  .filters p { margin: 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .brand-cell { display: flex; }
+  .brand-cell > :global(*) { flex: 1; }
+</style>
+<script>
+  const grid = document.getElementById('brand-grid')!;
+  const cells = Array.from(grid.querySelectorAll<HTMLElement>('.brand-cell'));
+  const q = document.getElementById('q') as HTMLInputElement;
+  const budget = document.getElementById('budget') as HTMLSelectElement;
+  const sort = document.getElementById('sort') as HTMLSelectElement;
+  const countEl = document.getElementById('lib-count')!;
+  const empty = document.getElementById('empty')!;
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    const max = budget.value ? Number(budget.value) : Infinity;
+    const tags = Array.from(document.querySelectorAll<HTMLInputElement>('.tag-row input:checked')).map((i) => i.value);
+    let n = 0;
+    for (const c of cells) {
+      const ok = (!term || (c.dataset.search ?? '').includes(term)) && Number(c.dataset.price) <= max && tags.every((t) => (c.dataset.tags ?? '').split(' ').includes(t));
+      c.classList.toggle('hidden', !ok);
+      if (ok) n++;
+    }
+    const key = sort.value;
+    const val = (c: HTMLElement) => key === 'price' ? Number(c.dataset.price) : key === 'pergb' ? Number(c.dataset.pergb) : key === 'maxgb' ? -Number(c.dataset.maxgb) : Number(c.dataset.no);
+    cells.sort((a, b) => val(a) - val(b) || Number(a.dataset.no) - Number(b.dataset.no)).forEach((c) => grid.appendChild(c));
+    countEl.textContent = n === cells.length ? `显示全部 ${n} 家` : `符合条件 ${n} 家`;
+    empty.classList.toggle('hidden', n > 0);
+  }
+  const libForm = document.getElementById('lib-form')!;
+  libForm.addEventListener('input', apply);
+  libForm.addEventListener('change', apply);
+</script>

@@ -1,0 +1,88 @@
+---
+import { BROADBAND_PROVIDER_LABEL, type SpeedTest } from '../data/types';
+interface Props { test: SpeedTest; brandName: string; brandSlug: string; headingLevel?: 'h3' | 'h4' }
+const { test: t, brandName, brandSlug, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const sourceLabel =
+  t.kind === 'broadband' ? `${BROADBAND_PROVIDER_LABEL[t.provider]} · 宽带节点实测图（客户端延迟）` : t.kind === 'manual' ? '站长实测' : '品牌方提供测速';
+const brandSupplied = t.kind === 'vendor' || (t.kind === 'broadband' && t.provider === 'brand');
+const maxLatency = t.kind === 'broadband' ? Math.max(...t.regions.map((r) => r.avg ?? 0), 1) : 1;
+const maxMbps = t.kind === 'vendor' ? Math.max(...t.regions.map((r) => r.mbps), 1) : t.kind === 'manual' ? Math.max(...t.results.map((r) => r.down), 1) : 1;
+---
+<article class="card card-flat test-card" id={t.id} data-kind={t.kind} data-brand={brandSlug}>
+  <div class="tc-head">
+    <span class:list={['badge', brandSupplied ? 'badge-warn' : 'badge-data']}>{sourceLabel}</span>
+    <span class="badge">本站未独立复测</span>
+  </div>
+  {t.kind === 'broadband' && (
+    <>
+      <H class="tc-title"><a href={`/brands/${brandSlug}/`}>{brandName}</a> · {t.slot}（{t.slotLabel}）</H>
+      <p class="small muted">测试日期：{t.dateText}｜{t.source}{t.protocol ? `｜协议 ${t.protocol}` : ''}</p>
+      <div class="stats">
+        <div class="stat"><b>{t.responded}/{t.nodes}</b><span>响应节点（{Math.round((t.responded / t.nodes) * 1000) / 10}%）</span></div>
+        <div class="stat"><b>{t.avg} ms</b><span>平均延迟（不含超时）</span></div>
+        <div class="stat"><b>{t.min}–{t.max} ms</b><span>最低–最高</span></div>
+      </div>
+      <div class="bars" role="table" aria-label={`${brandName} 各地区平均延迟`}>
+        {t.regions.map((r) => (
+          <div class="bar-row" role="row">
+            <span role="rowheader">{r.region}<small class="muted"> ×{r.nodes}</small></span>
+            <span class="bar-track" role="cell" aria-hidden="true"><span class="bar-fill" style={`width:${r.avg ? Math.max(4, (r.avg / maxLatency) * 100) : 0}%`}></span></span>
+            <span class="bar-val" role="cell">{r.avg !== null ? `${r.avg} ms` : '超时'}</span>
+          </div>
+        ))}
+      </div>
+      <p class="small muted">柱长代表平均延迟，越短越低。{t.timeouts.length ? `超时节点：${t.timeouts.join('、')}。` : '本次无超时节点。'}{t.remarks.join('；')}。资料建议时段：{t.suggestedHours}。</p>
+    </>
+  )}
+  {t.kind === 'manual' && (
+    <>
+      <H class="tc-title"><a href={`/brands/${brandSlug}/`}>{brandName}</a> · {t.datetime}</H>
+      <p class="small muted">{t.tool}{t.server ? `｜测速服务器 ${t.server}` : ''}{t.network ? `｜网络 ${t.network}` : ''}｜节点：{t.node}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>节点</th><th class="r">下载 Mbps</th><th class="r">上传 Mbps</th><th class="r">延迟 ms</th><th class="r">抖动 ms</th></tr></thead>
+          <tbody>
+            {t.results.map((r) => (
+              <tr><td>{r.label}</td><td class="r">{r.down}</td><td class="r">{r.up}</td><td class="r">{r.latency}</td><td class="r">{r.jitter}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="bars" aria-hidden="true">
+        {t.results.map((r) => (
+          <div class="bar-row"><span>{r.label}</span><span class="bar-track"><span class="bar-fill alt" style={`width:${Math.max(3, (r.down / maxMbps) * 100)}%`}></span></span><span class="bar-val">{r.down} Mbps</span></div>
+        ))}
+      </div>
+      {t.quality && <p class="small"><b>IPCheck 质量评估：</b>{t.quality}</p>}
+      <ul class="small tc-list">{t.details.map((d) => <li>{d}</li>)}</ul>
+    </>
+  )}
+  {t.kind === 'vendor' && (
+    <>
+      <H class="tc-title"><a href={`/brands/${brandSlug}/`}>{brandName}</a> · {t.datetime}</H>
+      <p class="small muted">{t.tool}｜{t.line}｜协议 {t.protocol}｜共 {t.nodes} 个节点</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>地区</th><th class="r">节点</th><th class="r">速度中位数</th><th class="r">约 Mbps</th><th class="r">TLS 延迟中位数</th></tr></thead>
+          <tbody>
+            {t.regions.map((r) => (
+              <tr><td>{r.region}</td><td class="r">{r.nodes}</td><td class="r">{r.mbs} MB/s</td><td class="r">{r.mbps.toLocaleString('en-US')}</td><td class="r">{r.tls} ms</td></tr>
+            ))}
+          </tbody>
+          <caption>1 MB/s ＝ 8 Mbps。测试线路带宽远高于家庭宽带，读数反映节点带宽上限，不代表日常使用速度。</caption>
+        </table>
+      </div>
+      {t.anomalies.length > 0 && <p class="small"><b>异常节点：</b>{t.anomalies.join('；')}</p>}
+    </>
+  )}
+</article>
+<style>
+  .test-card { display: flex; flex-direction: column; gap: 10px; }
+  .tc-head { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tc-title { font-size: 18px; margin: 0; }
+  .tc-title a { text-decoration: none; }
+  .test-card p { margin: 0; }
+  .tc-list { margin: 0; padding-left: 1.2em; }
+  .bars { margin: 4px 0; }
+</style>

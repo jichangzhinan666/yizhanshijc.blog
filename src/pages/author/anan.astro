@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import ProsePage from '../../layouts/ProsePage.astro';
+import { SITE } from '../../data/site';
+import { personLd } from '../../lib/schema';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort((a, b) => a.data.title.localeCompare(b.data.title, 'zh-CN'));
+---
+<ProsePage
+  title="作者啊南：机场品牌资料整理与消费研究"
+  h1="作者：啊南"
+  kicker="Author"
+  crumb="作者啊南"
+  description="啊南是一站式机场的作者与编辑，研究方向为机场品牌资料整理、网络服务消费研究、机场套餐价格比较。本页介绍作者的工作方式、已发布文章与联系方式。"
+  path="/author/anan/"
+  lede="啊南是一站式机场的作者与编辑，负责品牌资料整理、价格比较、文章撰写与资料纠错。"
+  jsonLd={[{ ...personLd(), '@type': 'Person' }]}
+>
+  <h2>研究方向</h2>
+  <ul>
+    <li>机场品牌资料整理：套餐、节点、客户端、优惠码、售后条款；</li>
+    <li>网络服务消费研究：价格结构、长周期风险、退款与付款方式；</li>
+    <li>机场套餐价格比较：月均成本、每 GB 成本与周期比较；</li>
+    <li>测速资料整理：区分来源与口径，避免误导性比较。</li>
+  </ul>
+
+  <h2>工作方式</h2>
+  <p>啊南整理的每一条品牌资料都保留来源文件与整理日期，并在网站上标注字段级核实状态（已核实 / 作者提供 / 待核实 / 历史资料 / 暂未公开）。资料之间出现矛盾时，不擅自取舍，而是把冲突公开列出，等待核对。</p>
+  <p>本页不列出从业年限、专业认证或测试过的品牌数量——这些信息在没有可核对依据前不作宣称。作者的个人使用记录收到后将发布在 <a href="/reviews/">使用体验档案</a>。</p>
+
+  <h2>已发布文章</h2>
+  <ul>{articles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+
+  <h2>联系作者</h2>
+  <p>资料纠错、品牌公告线索或合作咨询：<a href={`mailto:${SITE.email}`}>{SITE.email}</a>。涉及商业合作的内容会按 <a href="/disclosure/">商业关系披露</a> 的规则公开说明。</p>
+</ProsePage>

@@ -1,0 +1,591 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandMark from '../components/BrandMark.astro';
+import FaqList from '../components/FaqList.astro';
+import { brands } from '../data/brands';
+import { faqs } from '../data/faq';
+import { news } from '../data/news';
+import { SITE } from '../data/site';
+import { BRAND_TAG_LABEL, type BrandTag } from '../data/types';
+import { summarize, yuan, formatDateZh } from '../lib/format';
+import { blogLd, collectionPageLd, personLd, websiteLd } from '../lib/schema';
+import Top20Card from '../components/Top20Card.astro';
+import { EDITORIAL_RANK_DATE } from '../data/editorial';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime() || a.data.title.localeCompare(b.data.title),
+);
+
+const rows = brands.map((b) => {
+  const s = summarize(b);
+  const entry = b.plans.find((p) => p.name === s.entryName)!;
+  const yearMonthly = entry.prices.year !== undefined && !entry.derived?.includes('year') ? entry.prices.year / 12 : null;
+  return { b, s, entry, yearMonthly };
+});
+
+const broadband = brands.flatMap((b) => b.tests.filter((t) => t.kind === 'broadband').map((t) => ({ b, t })))
+  .sort((x, y) => x.t.slot.localeCompare(y.t.slot));
+const manualTests = brands.flatMap((b) => b.tests.filter((t) => t.kind === 'manual').map((t) => ({ b, t })));
+const testCount = brands.reduce((n, b) => n + b.tests.length, 0);
+const sortedNews = [...news].sort((a, b) => b.date.localeCompare(a.date));
+const filterTags: BrandTag[] = ['budget', 'heavy', 'annualMini', 'oneTime', 'dedicated', 'halfYear', 'multiRegion', 'router', 'hasBroadbandTest'];
+
+const audiences = [
+  { title: '新手用户', desc: '第一次购买，优先看有官方客户端、有低价月付、退款条款清楚的品牌，先月付验证。', picks: ['dalaoyun', 'wuyou', 'invisible'], why: '入门月付 ≤ ¥24；三家资料均未写“不支持退款”，隐形人写明支持不满意退款' },
+  { title: '轻度 / 低频用户', desc: '每月几十 GB，年付小包或不限时流量包往往比周期套餐更省。', picks: ['wuyou', 'flycat', 'lingdongyun'], why: '年付小包 ¥79–¥99/年（40–70 GB/月）' },
+  { title: '长期用户', desc: '确认体验后再考虑长周期。注意不同品牌年付折扣差别很大，且长周期意味着更高的中断风险。', picks: ['lingmao', 'quanqiuyun', 'lingdongyun'], why: '资料中年付或多年付折扣幅度较大' },
+  { title: '大流量用户', desc: '每月 800 GB 以上，重点比较每 GB 成本、流量重置规则与是否可叠加流量包。', picks: ['kuajie', 'wavenet', 'breezenet'], why: '最大月流量 1200–2000 GB，年付约 ¥0.058–0.085/GB' },
+  { title: '跨境办公用户', desc: '关注特定地区节点、上传带宽与独享 IP。资料中多家提供 ¥550–¥999/月的独享方案。', picks: ['flyv', 'lightspeed', 'flycat'], why: '有站长实测上传数据或独享 / 原生家宽 IP 方案' },
+];
+const bySlug = Object.fromEntries(brands.map((b) => [b.slug, b]));
+
+const clientData = brands.map((b) => ({ slug: b.slug, name: b.name, plans: b.plans, platforms: b.platforms, tags: b.tags }));
+
+const planCount = brands.reduce((n, b) => n + b.plans.length, 0);
+const homeTitle = '机场推荐与梯子推荐｜机场梯子排行榜及选购指南 - 一站式机场';
+const homeDesc = '一站式机场是由作者啊南维护的机场推荐与梯子推荐博客，汇总20家机场品牌资料，提供机场梯子价格对比、套餐流量、节点线路、测速研究及网络服务选购指南，帮助读者了解适合自身需求的机场与梯子服务。';
+const top20Items = brands.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` }));
+
+const jsonLd = [
+  websiteLd(),
+  blogLd(),
+  personLd(),
+  collectionPageLd({
+    name: homeTitle,
+    path: '/',
+    description: homeDesc,
+    listName: `机场梯子推荐 TOP ${brands.length}（作者编辑推荐顺序，${EDITORIAL_RANK_DATE} 版，非性能排名）`,
+    items: top20Items,
+    dateModified: EDITORIAL_RANK_DATE,
+  }),
+];
+---
+<BaseLayout
+  title={homeTitle}
+  rawTitle
+  description={homeDesc}
+  path="/"
+  jsonLd={jsonLd}
+>
+  <!-- 模块 02：核心 SEO Hero -->
+  <section class="hero">
+    <div class="container grid-12">
+      <div class="span-7 hero-main">
+        <p class="kicker">ONESTOP AIRPORT · 机场与梯子综合推荐门户</p>
+        <h1>机场推荐与梯子推荐｜一站式机场梯子选购指南</h1>
+        <p class="hero-sub">一站了解机场，一次读懂梯子，让网络服务选择更简单。</p>
+        <div class="hero-body">
+          <p>一站式机场（OneStop Airport）是一个由作者<a href="/author/anan/">啊南</a>整理与维护的机场及梯子知识分享博客，专注于机场推荐、梯子推荐、机场套餐价格对比、网络线路研究及使用体验资料整理。</p>
+          <p>本站汇总{brands.length}家机场品牌的套餐价格、流量额度、节点分布、线路类型、客户端支持及测速资料，帮助正在寻找便宜机场、高性价比梯子、专线机场或长期订阅服务的读者，更全面地认识不同品牌之间的区别。</p>
+          <p>从机场梯子的基础知识，到品牌推荐、价格比较、客户端使用及网络问题研究，一站式机场致力于为不同预算、不同网络需求的读者提供清晰、实用且具有参考价值的选购指南。</p>
+        </div>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#top20">查看{brands.length}家机场推荐</a>
+          <a class="btn btn-ghost" href="/ladder-guide/">阅读梯子选购指南</a>
+        </div>
+        <p class="small muted">价格以各品牌官网结算页为准｜<a href="/disclosure/">本站含推广链接，可能获得返利</a></p>
+      </div>
+      <aside class="span-5 hero-panel" aria-label="资料库概况">
+        <div class="card">
+          <p class="kicker">资料库概况</p>
+          <dl class="hero-stats">
+            <div><dt>收录品牌</dt><dd class="num">{brands.length}<small> 家</small></dd></div>
+            <div><dt>套餐条目</dt><dd class="num">{planCount}<small> 个</small></dd></div>
+            <div><dt>测速记录</dt><dd class="num">{testCount}<small> 条</small></dd></div>
+            <div><dt>编辑整理</dt><dd><a href="/author/anan/">{SITE.author}</a></dd></div>
+            <div class="hs-wide"><dt>资料更新日期</dt><dd class="num"><time datetime={SITE.dataDate}>{SITE.dataDate}</time><small>（推荐顺序 {EDITORIAL_RANK_DATE} 版）</small></dd></div>
+          </dl>
+          <div class="note note-data small">
+            <p><b>核实状态说明：</b>当前所有品牌字段为“作者提供”或“待核实”，没有字段标记为“已核实”。测速记录来自站长或品牌方，本站尚未独立复测。</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 模块 02B：机场梯子推荐 TOP 20（全部 20 家，静态 HTML） -->
+  <section class="section section-alt" aria-labelledby="top20-h" id="top20">
+    <div class="container">
+      <div class="top20-head">
+        <span class="kicker">TOP 20 AIRPORT &amp; VPN RECOMMENDATIONS</span>
+        <h2 id="top20-h">机场梯子推荐 TOP 20｜一站式机场品牌研究与选购参考</h2>
+        <p>本榜单收录{brands.length}家机场品牌，按作者啊南指定的编辑推荐顺序排列（{EDITORIAL_RANK_DATE} 版）。每张卡片列出最低常规月付、最低年付、最大月流量、每 GB 成本、节点与线路、测速记录及资料来源，方便读者按预算与用途比较机场和梯子服务。</p>
+        <p class="muted small">说明：这是编辑推荐顺序，不是基于统一测试的性能排名，也不是完全独立的客观评测；本站与上述品牌存在推广关系，通过“访问官网”链接购买可能获得返利（<a href="/disclosure/">利益披露</a>）。价格、节点与线路均来自作者提供的品牌资料，尚未完成外部核验，以官网结算页为准。</p>
+      </div>
+      <ol class="top20-grid" aria-label={`机场梯子推荐 TOP ${brands.length} 列表`}>
+        {brands.map((b) => <li><Top20Card brand={b} /></li>)}
+      </ol>
+      <p class="center-link"><a class="btn btn-ghost" href="/airport-recommendation/">查看完整机场排行榜与分人群选购指南 →</a></p>
+    </div>
+  </section>
+
+  <!-- 模块 03：价值导航（Bento） -->
+  <section class="section-tight bento-sec" aria-labelledby="nav-h">
+    <div class="container">
+      <h2 id="nav-h" class="visually-hidden">一站式机场内容导航</h2>
+      <div class="bento">
+        <a class="card card-link bento-a" href="/brands/"><span class="kicker">01 品牌资料</span><h3>20 家品牌研究档案</h3><p class="small muted">套餐、节点、客户端、退款、资料冲突逐项列出。</p></a>
+        <a class="card card-link" href="/airport-recommendation/"><span class="kicker">02 机场推荐</span><h3>按需求选品牌</h3><p class="small muted">编辑推荐顺序与分人群建议。</p></a>
+        <a class="card card-link" href="/pricing/"><span class="kicker">03 价格比较</span><h3>月付、年付与每 GB 成本</h3><p class="small muted">全部套餐价格表，可排序。</p></a>
+        <a class="card card-link" href="/speed-tests/"><span class="kicker">04 测速研究</span><h3>{testCount} 条测速记录</h3><p class="small muted">区分来源与口径，不做误导比较。</p></a>
+        <a class="card card-link" href="/news/"><span class="kicker">05 资讯</span><h3>资料更新与公告</h3><p class="small muted">只收录有来源的动态。</p></a>
+        <a class="card card-link bento-b" href="/guides/"><span class="kicker">06 选购指南</span><h3>{articles.length} 篇原创研究文章</h3><p class="small muted">从梯子是什么，到购买前的风险检查清单。</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 04：最新编辑动态 -->
+  <section class="section" aria-labelledby="updates-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Editorial Log</span><h2 id="updates-h">最新编辑动态</h2></div><p>按真实日期记录本站资料与文章变化，不生成随机或“实时”动态。</p></div>
+      <ol class="timeline">
+        <li><time datetime={SITE.launchDate}>{SITE.launchDate}</time><div><b>发布 {articles.length} 篇原创文章</b><span class="small muted">涵盖选购指南、价格研究、测速解读与风险清单。</span></div></li>
+        {sortedNews.map((n) => (
+          <li><time datetime={n.date}>{n.date}</time><div><b><a href={`/news/#${n.id}`}>{n.title}</a></b><span class="small muted">{n.type} · 来源：{n.source}</span></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 模块 06：机场梯子知识介绍 -->
+  <section class="section section-alt" aria-labelledby="know-h">
+    <div class="container grid-12">
+      <div class="span-7">
+        <div class="section-head"><div><span class="kicker">Basics</span><h2 id="know-h">机场梯子是什么？</h2></div></div>
+        <div class="prose">
+          <p>“梯子”是中文网络对跨境网络代理工具的俗称；“机场”是其中一种商业形态——服务商维护一组分布在香港、台湾、日本、新加坡、美国等地的服务器节点，用户按月或按年购买流量套餐，通过客户端连接使用。</p>
+          <p>与传统 VPN 相比，机场通常使用 Shadowsocks、VLESS、Trojan 等代理协议，配合分流规则只转发需要的流量，并按流量计费。因此，比较机场时真正需要看的，是<b>每月流量、流量重置规则、节点地区、线路类型、客户端方式、退款条款</b>这些套餐特征，而不仅是价格。</p>
+          <p>请在了解并遵守所在地法律法规和相关平台条款的前提下阅读本站内容。本站不提供规避监管的操作教程。</p>
+        </div>
+      </div>
+      <div class="span-5">
+        <div class="table-wrap">
+          <table>
+            <caption>概念对照（详见 <a href="/articles/what-is-ladder-airport-vpn-proxy/">梯子、机场与 VPN 的区别</a>）</caption>
+            <thead><tr><th>概念</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td>梯子</td><td>跨境网络代理工具的统称</td></tr>
+              <tr><td>机场</td><td>订阅制代理服务，按流量套餐收费</td></tr>
+              <tr><td>节点</td><td>机场在某地区的一台出口服务器</td></tr>
+              <tr><td>IEPL / IPLC</td><td>品牌宣称的国际专线类型，本站无法独立核验</td></tr>
+              <tr><td>倍率</td><td>实际流量与扣除流量之比，1x 为等量扣除</td></tr>
+              <tr><td>订阅链接</td><td>导入第三方客户端用的配置地址，切勿外传</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 07：消费者需求筛选中心 -->
+  <section class="section" aria-labelledby="filter-h" id="needs">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Needs Filter</span><h2 id="filter-h">消费者需求筛选中心</h2></div><p>按预算、流量、付款周期和设备筛选。结果按所选周期的月均价排序，数据全部来自品牌资料。</p></div>
+      <form class="card filter-form" id="needs-form" aria-describedby="needs-note">
+        <div class="field-row">
+          <div class="field"><label for="nf-budget">每月预算上限（元）</label><input id="nf-budget" type="number" min="1" step="1" value="30" inputmode="numeric" /></div>
+          <div class="field"><label for="nf-gb">每月需要流量（GB）</label><input id="nf-gb" type="number" min="1" step="10" value="150" inputmode="numeric" /></div>
+          <div class="field"><label for="nf-cycle">付款周期</label>
+            <select id="nf-cycle"><option value="month">月付</option><option value="quarter">季付</option><option value="half">半年付</option><option value="year" selected>年付</option></select></div>
+          <div class="field"><label for="nf-platform">设备需求</label>
+            <select id="nf-platform"><option value="">不限</option><option value="iOS">iOS</option><option value="Android">Android</option><option value="macOS">macOS</option><option value="Linux">Linux</option><option value="路由">路由器 / 软路由</option></select></div>
+        </div>
+        <label class="check"><input type="checkbox" id="nf-refund" /> 排除资料写明“不支持退款”的品牌</label>
+        <p id="needs-note" class="small muted">年付以资料列出的价格计算；FLYV 的长周期价格为按比例推算值，会单独标注。</p>
+      </form>
+      <div id="needs-results" class="needs-results" aria-live="polite"><p class="small muted">正在加载筛选结果…（需启用 JavaScript；也可直接查看 <a href="/pricing/">完整价格表</a>）</p></div>
+    </div>
+  </section>
+
+  <!-- 模块 08：套餐价格比较 -->
+  <section class="section section-alt" aria-labelledby="price-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Pricing</span><h2 id="price-h">机场套餐价格比较（入门档）</h2></div><p>每家品牌最低一档周期套餐的价格。点击表头排序。完整 {brands.reduce((n, b) => n + b.plans.length, 0)} 个套餐见 <a href="/pricing/">价格比较页</a>。</p></div>
+      <div class="table-wrap">
+        <table class="sortable" id="price-table">
+          <thead>
+            <tr>
+              <th><button type="button" data-sort="text" data-col="0">品牌</button></th>
+              <th>入门套餐</th>
+              <th class="r"><button type="button" data-sort="num" data-col="2">每月流量</button></th>
+              <th class="r"><button type="button" data-sort="num" data-col="3">月付</button></th>
+              <th class="r"><button type="button" data-sort="num" data-col="4">年付折合月均</button></th>
+              <th class="r"><button type="button" data-sort="num" data-col="5">月付每 GB</button></th>
+              <th class="r"><button type="button" data-sort="num" data-col="6">最大月流量</button></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ b, s, entry, yearMonthly }) => (
+              <tr>
+                <td data-v={b.name}><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+                <td>{entry.name}</td>
+                <td class="r" data-v={entry.gb ?? 0}>{entry.gb} GB</td>
+                <td class="r" data-v={entry.prices.month ?? 9999}>{entry.prices.month !== undefined ? yuan(entry.prices.month) : '—'}</td>
+                <td class="r" data-v={yearMonthly ?? 9999}>{yearMonthly !== null ? yuan(yearMonthly) : <span class="muted">未公布</span>}</td>
+                <td class="r" data-v={entry.prices.month && entry.gb ? entry.prices.month / entry.gb : 9999}>{entry.prices.month && entry.gb ? yuan(entry.prices.month / entry.gb) : '—'}</td>
+                <td class="r" data-v={s.maxGb}>{s.maxGb} GB</td>
+              </tr>
+            ))}
+          </tbody>
+          <caption>倍率、流量重置周期（自然月 / 购买日 / 每 30 天）、退款规则与优惠码适用范围各不相同，单价仅供初筛。唯兔云“节假日限时”档未计入。</caption>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 09：不同机场适合什么人 -->
+  <section class="section" aria-labelledby="aud-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Who It Fits</span><h2 id="aud-h">不同机场适合什么人</h2></div><p>分类依据是资料中的套餐与条款特征，不代表实际使用体验。</p></div>
+      <div class="cards">
+        {audiences.map((a) => (
+          <div class="card">
+            <h3>{a.title}</h3>
+            <p class="small">{a.desc}</p>
+            <p class="small muted">依据：{a.why}</p>
+            <ul class="pick-list">
+              {a.picks.map((s) => <li><BrandMark brand={bySlug[s]} /><a href={`/brands/${s}/`}>{bySlug[s].name}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 10：品牌研究资料库 -->
+  <section class="section section-alt" aria-labelledby="lib-h" id="library">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Brand Library</span><h2 id="lib-h">品牌研究资料库</h2></div><p>即时搜索品牌名称、线路或协议，或按特征分类筛选。</p></div>
+      <div class="lib-controls">
+        <div class="field"><label for="lib-search">搜索品牌</label><input id="lib-search" type="search" placeholder="例如：IPLC、VLESS、灵猫、路由器" /></div>
+        <div class="lib-tags" role="group" aria-label="按特征筛选">
+          <button type="button" class="chip is-on" data-tag="">全部</button>
+          {filterTags.map((t) => <button type="button" class="chip" data-tag={t}>{BRAND_TAG_LABEL[t]}</button>)}
+        </div>
+      </div>
+      <ul class="lib-list" id="lib-list">
+        {brands.map((b) => {
+          const s = summarize(b);
+          return (
+            <li data-tags={b.tags.join(' ')} data-search={`${b.name} ${b.nameEn ?? ''} ${(b.aliases ?? []).join(' ')} ${b.lineType} ${b.protocols.join(' ')} ${b.platforms.join(' ')}`.toLowerCase()}>
+              <BrandMark brand={b} />
+              <div class="lib-main">
+                <a href={`/brands/${b.slug}/`}><b>{b.name}</b></a>
+                <span class="small muted">{b.lineType}｜{b.protocols.join(' / ')}</span>
+              </div>
+              <span class="lib-price num">{s.entryMonthly !== null ? `${yuan(s.entryMonthly)}/月起` : ''}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p id="lib-empty" class="small muted hidden">没有符合条件的品牌。</p>
+    </div>
+  </section>
+
+  <!-- 模块 11：作者实际使用经验 -->
+  <section class="section" aria-labelledby="exp-h">
+    <div class="container grid-12">
+      <div class="span-5">
+        <div class="section-head"><div><span class="kicker">Experience</span><h2 id="exp-h">作者实际使用经验</h2></div></div>
+        <div class="note note-warn">
+          <p><b>如实说明：</b>作者啊南目前尚未向本站提供个人购买与长期使用记录，因此本站不发布任何“亲测”“长期使用”结论。收到记录后会在 <a href="/reviews/">使用体验档案</a> 中逐条公开，并注明时间与条件。</p>
+        </div>
+        <p class="small muted" style="margin-top:12px">资料中另有一组标注为“站长实测”的记录（右侧），其测试者身份尚待作者确认，本站将其与“作者实际使用经验”分开展示。</p>
+      </div>
+      <div class="span-7">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>品牌</th><th>时间</th><th>类型</th><th class="r">下载</th><th class="r">上传</th></tr></thead>
+            <tbody>
+              {manualTests.flatMap(({ b, t }) => t.kind === 'manual' ? t.results.map((r) => (
+                <tr><td><a href={`/brands/${b.slug}/#tests`}>{b.name}</a></td><td>{t.datetime}</td><td>{r.label}</td><td class="r">{r.down} Mbps</td><td class="r">{r.up} Mbps</td></tr>
+              )) : [])}
+            </tbody>
+            <caption>来源：资料标注“站长实测”。单次测试，不代表长期表现。</caption>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 12：真实测速研究档案 -->
+  <section class="section section-alt" aria-labelledby="speed-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Speed Archive</span><h2 id="speed-h">测速研究档案：分时段宽带节点延迟</h2></div><p>6 家品牌各在一个不同时段测试，时段不同，<b>不能据此直接排名</b>。本站只采用测速图中的数字，不发布测速图本身。</p></div>
+      <div class="cards">
+        {broadband.map(({ b, t }) => t.kind === 'broadband' && (
+          <a class="card card-link slot-card" href={`/speed-tests/#${t.id}`}>
+            <span class="kicker">{t.slot}</span>
+            <h3>{b.name}</h3>
+            <p class="small muted">{t.slotLabel} · {t.dateText}</p>
+            <div class="stats">
+              <div class="stat"><b>{t.avg} ms</b><span>平均延迟</span></div>
+              <div class="stat"><b>{t.responded}/{t.nodes}</b><span>响应节点</span></div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <p class="small muted">口径：客户端节点延迟（ms），平均值只统计有读数的节点；延迟不等于下载速度，也不代表长期在线率。浪网（22:00–23:00）原图待补充。</p>
+    </div>
+  </section>
+
+  <!-- 模块 13：机场梯子质量研究 -->
+  <section class="section" aria-labelledby="quality-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Quality Research</span><h2 id="quality-h">机场梯子质量研究维度</h2></div><p>本站从六个维度整理资料；单次测速不能证明长期稳定性。</p></div>
+      <div class="cards-sm">
+        <div class="card card-flat"><h3>线路</h3><p class="small">IEPL / IPLC / BGP 中转为品牌宣称。梯子云按档位区分线路，入门档为基础中转。</p></div>
+        <div class="card card-flat"><h3>测试环境</h3><p class="small">客户端延迟、IPCheck.ing、MiaoKo 9 Gbps 测试线路三种口径，结果不可混比。</p></div>
+        <div class="card card-flat"><h3>节点资料</h3><p class="small">多家品牌节点数在不同资料中不一致（如唯兔云 65 vs 63、U1S1 61 vs 58）。</p></div>
+        <div class="card card-flat"><h3>套餐限制</h3><p class="small">倍率、重置周期、设备数（隐形人流量包限 1–3 台）各不相同。</p></div>
+        <div class="card card-flat"><h3>服务支持</h3><p class="small">客服从 7×24 到“上班时间”不等；退款从“支持不满意退款”到“不支持退款”。</p></div>
+        <div class="card card-flat"><h3>历史记录</h3><p class="small">多数品牌成立于 2025–2026 年，资料时间短，长期表现尚无记录。</p></div>
+      </div>
+      <p class="center-link"><a href="/methodology/">阅读完整研究方法 →</a></p>
+    </div>
+  </section>
+
+  <!-- 模块 14：机场最新资讯 -->
+  <section class="section section-alt" aria-labelledby="news-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">News</span><h2 id="news-h">机场最新资讯</h2></div><p>每条资讯注明来源、日期与核实状态。没有真实资料时不发布新闻。</p></div>
+      <div class="cards">
+        {sortedNews.map((n) => (
+          <article class="card">
+            <p class="small muted"><time datetime={n.date}>{n.date}</time> · {n.type}</p>
+            <h3><a href={`/news/#${n.id}`}>{n.title}</a></h3>
+            <p class="small">{n.body[0]}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 15：购买风险提醒 -->
+  <section class="section" aria-labelledby="risk-h">
+    <div class="container grid-12">
+      <div class="span-5">
+        <div class="section-head"><div><span class="kicker">Risk</span><h2 id="risk-h">机场购买风险提醒</h2></div></div>
+        <p>机场是预付费服务，长周期订阅意味着更高的中断与退款风险。下单前请逐项核对右侧清单，完整说明见 <a href="/articles/airport-buying-risk-checklist/">风险检查清单</a>。</p>
+      </div>
+      <ol class="span-7 risk-list">
+        <li><b>官网核实：</b>只从可信来源进入官网，核对域名；资料提示网上出售的订阅链接、网盘客户端均非官方渠道。</li>
+        <li><b>支付风险：</b>支付宝、微信、USDT 的追溯与申诉方式不同；大佬云仅支持支付宝，FLYV 以结算页为准。</li>
+        <li><b>退款条件：</b>微风网络、Sogo云写明不支持退款；梯子云、灵猫网络未公布正式条款。</li>
+        <li><b>隐私：</b>订阅链接等同于账号凭证，请勿外传；不要向任何人提供密码。</li>
+        <li><b>服务中断：</b>2026-11-06 收录的公告提到“暂停第三方订阅链接”，政策可能随时调整。</li>
+        <li><b>长期订阅：</b>多数品牌运营不足两年，首次购买建议先月付。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 模块 16：消费决策工具中心 -->
+  <section class="section section-alt" aria-labelledby="tools-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Tools</span><h2 id="tools-h">消费决策工具</h2></div><p>所有计算在浏览器本地完成，计算函数经过单元测试。</p></div>
+      <div class="cards-sm">
+        <a class="card card-link" href="/tools/#cost"><h3>套餐成本计算器</h3><p class="small muted">月均成本与每 GB 成本</p></a>
+        <a class="card card-link" href="/compare/"><h3>品牌比较器</h3><p class="small muted">选择 2–4 个品牌并排比较</p></a>
+        <a class="card card-link" href="/tools/#traffic"><h3>流量需求预算</h3><p class="small muted">按使用时长估算月流量</p></a>
+        <a class="card card-link" href="/tools/#match"><h3>需求匹配器</h3><p class="small muted">按预算与设备筛选品牌</p></a>
+        <a class="card card-link" href="/tools/#cycles"><h3>订阅周期比较</h3><p class="small muted">月付、季付、半年付、年付</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 17：原创内容研究中心 -->
+  <section class="section" aria-labelledby="articles-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Research</span><h2 id="articles-h">原创内容研究中心</h2></div><p><a href="/guides/">全部文章 →</a></p></div>
+      <div class="cards">
+        {articles.map((a) => (
+          <article class="card">
+            <p class="small"><span class="badge badge-accent">{a.data.category}</span> <time class="muted" datetime={a.data.publishDate.toISOString().slice(0, 10)}>{formatDateZh(a.data.publishDate)}</time></p>
+            <h3><a href={`/articles/${a.id}/`}>{a.data.title}</a></h3>
+            <p class="small muted">{a.data.summary}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 18：FAQ -->
+  <section class="section section-alt" aria-labelledby="faq-h">
+    <div class="container grid-12">
+      <div class="span-4">
+        <div class="section-head"><div><span class="kicker">FAQ</span><h2 id="faq-h">机场梯子常见问题</h2></div></div>
+        <p class="small muted">共 {faqs.length} 条。按主题分类的版本见 <a href="/faq/">常见问题中心</a>。</p>
+      </div>
+      <div class="span-8"><FaqList items={faqs} openFirst /></div>
+    </div>
+  </section>
+
+  <!-- 模块 19：关于作者 -->
+  <section class="section" aria-labelledby="about-h">
+    <div class="container grid-12">
+      <div class="span-8">
+        <div class="section-head"><div><span class="kicker">About</span><h2 id="about-h">关于作者啊南</h2></div></div>
+        <p>啊南创建一站式机场，是因为机场品牌信息分散、宣传语夸张，而读者真正需要的——每 GB 成本、流量重置规则、退款条款、测速口径——往往藏在细节里。本站的工作就是把这些细节整理成可以对照的资料。</p>
+        <p>研究方向：机场品牌资料整理、网络服务消费研究、套餐价格比较。资料收集原则：注明来源、区分品牌宣称与测试数据、不虚构体验、发现错误公开更正。</p>
+        <p><a href="/author/anan/">作者页面</a> · <a href="/editorial-policy/">编辑标准</a> · 联系邮箱 <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      </div>
+      <div class="span-4">
+        <div class="card"><p class="kicker">纠错</p><p class="small">发现价格、套餐或测速资料有误？请把页面地址与可核对的来源发到邮箱，核实后记录在 <a href="/corrections/">更正记录</a>。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="brand-data" set:html={JSON.stringify(clientData)} />
+</BaseLayout>
+
+<style>
+  .hero { padding: 44px 0 36px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #fff 0%, #fbfcfd 100%); }
+  .hero h1 { margin: 10px 0 8px; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.35; }
+  .hero-sub { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.5; color: #9a6a22; margin-bottom: 16px; font-weight: 600; }
+  .hero-body p { font-size: 16.5px; line-height: 1.85; margin: 0 0 .7em; max-width: 46em; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 14px; }
+  .hero-panel { align-self: center; }
+  .hero-stats { margin: 10px 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .hero-stats > div { min-width: 0; }
+  .hero-stats dt { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .hero-stats dd { margin: 0; font-size: 26px; font-weight: 700; color: var(--data); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .hero-stats dd a { text-decoration: none; color: var(--data); }
+  .hero-stats small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .hero-stats .hs-wide { grid-column: 1 / -1; }
+  .hero-stats .hs-wide dd { font-size: 20px; }
+  @media (max-width: 640px) { .hero-body p { font-size: 15.5px; } .hero-stats dd { font-size: 22px; } }
+  .top20-head { border-top: 3px solid var(--brand); padding-top: 14px; margin-bottom: 24px; max-width: 980px; }
+  .top20-head h2 { margin: 4px 0 10px; }
+  .top20-head p { margin: 0 0 8px; font-size: 16px; line-height: 1.8; }
+  .top20-head p.small { font-size: 13.5px; }
+  .top20-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .top20-grid > li { min-width: 0; display: flex; }
+  .top20-grid > li > :global(.t20) { flex: 1; }
+  @media (max-width: 1199px) { .top20-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 899px) { .top20-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+  @media (max-width: 599px) { .top20-grid { grid-template-columns: 1fr; } }
+  .bento { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bento h3 { font-size: 17.5px; margin: 6px 0 4px; }
+  .bento p { margin: 0; }
+  .bento-a { grid-column: span 2; grid-row: span 2; background: var(--brand); border-color: var(--brand); }
+  .bento-a h3, .bento-a p, .bento-a .kicker { color: #fff !important; }
+  .bento-a h3 { font-size: 24px; }
+  .bento-b { grid-column: span 2; }
+  @media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bento-a { grid-row: span 1; } }
+  @media (max-width: 480px) { .bento { grid-template-columns: 1fr; } .bento-a, .bento-b { grid-column: span 1; } }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border-strong); }
+  .timeline li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 10px 0 10px 18px; position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
+  .timeline time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; padding-top: 2px; }
+  .timeline div { display: flex; flex-direction: column; }
+  @media (max-width: 560px) { .timeline li { grid-template-columns: 1fr; gap: 2px; } }
+  .center-link { text-align: center; margin-top: 24px; }
+  .filter-form { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+  .filter-form p { margin: 0; }
+  .needs-results :global(table) { font-size: 14.5px; }
+  .sortable th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  .sortable th button::after { content: "↕"; font-size: 11px; color: var(--muted); }
+  .sortable th button:focus-visible { outline: 2px solid var(--accent); }
+  .pick-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .pick-list li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .pick-list :global(.mark) { width: 30px; height: 30px; flex-basis: 30px; font-size: 14px; border-radius: 8px; }
+  .lib-controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .lib-controls .field { max-width: 420px; }
+  .lib-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--border-strong); background: #fff; color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13.5px; cursor: pointer; min-height: 34px; }
+  .chip.is-on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .lib-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+  .lib-list li { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+  .lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.5; }
+  .lib-main a { text-decoration: none; }
+  .lib-main span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .lib-price { font-weight: 700; color: var(--data); white-space: nowrap; font-size: 14.5px; }
+  .slot-card .stats { margin-top: 6px; }
+  .slot-card h3 { margin: 2px 0; }
+  .slot-card p { margin: 0; }
+  .risk-list { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; }
+</style>
+
+<script>
+  import { matchBrands, type MatchableBrand } from '../lib/calc';
+  import type { Cycle } from '../data/types';
+
+  const data = JSON.parse(document.getElementById('brand-data')?.textContent ?? '[]') as MatchableBrand[];
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const out = $('needs-results');
+  const yuan = (n: number) => '¥' + (Math.round(n * 100) / 100).toString();
+
+  function runNeeds() {
+    if (!out) return;
+    const budget = Number($<HTMLInputElement>('nf-budget')?.value) || 0;
+    const gb = Number($<HTMLInputElement>('nf-gb')?.value) || 0;
+    const cycle = ($<HTMLSelectElement>('nf-cycle')?.value ?? 'year') as Cycle;
+    const platform = $<HTMLSelectElement>('nf-platform')?.value || undefined;
+    const excludeNoRefund = $<HTMLInputElement>('nf-refund')?.checked ?? false;
+    const res = matchBrands(data, { budget, gbNeeded: gb, cycle, platform, excludeNoRefund });
+    if (!res.length) {
+      out.innerHTML = '<p class="note">没有品牌同时满足这些条件。可以提高预算、降低流量需求，或换一个付款周期试试。</p>';
+      return;
+    }
+    out.innerHTML =
+      `<p class="small muted">共 ${res.length} 家品牌有满足条件的套餐（每家只列最便宜的一档）：</p>` +
+      '<div class="table-wrap"><table><thead><tr><th>品牌</th><th>套餐</th><th class="r">每月流量</th><th class="r">周期总价</th><th class="r">月均</th><th class="r">每 GB</th></tr></thead><tbody>' +
+      res.map((r) => `<tr><td><a href="/brands/${r.slug}/">${r.name}</a></td><td>${r.plan}${r.derived ? ' <span class="badge badge-warn">推算价</span>' : ''}</td><td class="r">${r.gb} GB</td><td class="r">${yuan(r.price)}</td><td class="r">${yuan(r.monthly)}</td><td class="r">${yuan(r.perGb)}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
+  document.getElementById('needs-form')?.addEventListener('input', runNeeds);
+  document.getElementById('needs-form')?.addEventListener('submit', (e) => e.preventDefault());
+  runNeeds();
+
+  // 价格表排序
+  document.querySelectorAll<HTMLTableElement>('table.sortable').forEach((table) => {
+    const tbody = table.tBodies[0];
+    table.querySelectorAll<HTMLButtonElement>('th button').forEach((btn) => {
+      let asc = true;
+      btn.addEventListener('click', () => {
+        const col = Number(btn.dataset.col);
+        const num = btn.dataset.sort === 'num';
+        const rows = Array.from(tbody.rows);
+        rows.sort((a, b) => {
+          const va = a.cells[col].dataset.v ?? '';
+          const vb = b.cells[col].dataset.v ?? '';
+          const cmp = num ? Number(va) - Number(vb) : va.localeCompare(vb, 'zh-CN');
+          return asc ? cmp : -cmp;
+        });
+        rows.forEach((r) => tbody.appendChild(r));
+        table.querySelectorAll('th').forEach((th) => th.removeAttribute('aria-sort'));
+        btn.closest('th')?.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+        asc = !asc;
+      });
+    });
+  });
+
+  // 品牌资料库搜索与分类
+  const list = document.getElementById('lib-list');
+  const search = document.getElementById('lib-search') as HTMLInputElement | null;
+  const empty = document.getElementById('lib-empty');
+  let activeTag = '';
+  function filterLib() {
+    if (!list) return;
+    const q = (search?.value ?? '').trim().toLowerCase();
+    let shown = 0;
+    list.querySelectorAll<HTMLLIElement>('li').forEach((li) => {
+      const ok = (!q || (li.dataset.search ?? '').includes(q)) && (!activeTag || (li.dataset.tags ?? '').split(' ').includes(activeTag));
+      li.classList.toggle('hidden', !ok);
+      if (ok) shown++;
+    });
+    empty?.classList.toggle('hidden', shown > 0);
+  }
+  search?.addEventListener('input', filterLib);
+  document.querySelectorAll<HTMLButtonElement>('.lib-tags .chip').forEach((chip) => {
+    chip.setAttribute('aria-pressed', String(chip.classList.contains('is-on')));
+    chip.addEventListener('click', () => {
+      activeTag = chip.dataset.tag ?? '';
+      document.querySelectorAll('.lib-tags .chip').forEach((c) => { c.classList.remove('is-on'); c.setAttribute('aria-pressed', 'false'); });
+      chip.classList.add('is-on');
+      chip.setAttribute('aria-pressed', 'true');
+      filterLib();
+    });
+  });
+</script>

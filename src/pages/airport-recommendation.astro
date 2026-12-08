@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import BrandCard from '../components/BrandCard.astro';
+import FaqList from '../components/FaqList.astro';
+import SponsoredLink from '../components/SponsoredLink.astro';
+import { brands, notRecommended } from '../data/brands';
+import { faqByGroup } from '../data/faq';
+import { SITE } from '../data/site';
+import { summarize, yuan } from '../lib/format';
+import { faqLd, itemListLd, webPageLd } from '../lib/schema';
+
+const path = '/airport-recommendation/';
+const faq = faqByGroup('recommend');
+const articles = await getCollection('articles', ({ id }) => ['how-to-read-airport-recommendations', 'choose-airport-by-budget-and-usage', 'airport-buying-risk-checklist'].includes(id));
+
+const scenarios = [
+  {
+    id: 'try', title: '先小额试用：入门月付 ≤ ¥20',
+    text: '资料中入门月付不超过 ¥20 的品牌。适合第一次购买、先用一个月验证常用时段表现的读者。',
+    list: brands.filter((b) => b.tags.includes('budget')),
+  },
+  {
+    id: 'light', title: '低频使用：年付小包 ≤ ¥99/年',
+    text: '每月几十 GB 即可满足的读者，年付小包的年度总支出最低。注意小包通常不适用优惠码。',
+    list: brands.filter((b) => b.plans.some((p) => p.kind === 'annualMini' && (p.prices.year ?? 999) <= 99)).sort((a, b) => (summarize(a).annualMini?.prices.year ?? 0) - (summarize(b).annualMini?.prices.year ?? 0)),
+  },
+  {
+    id: 'heavy', title: '大流量：周期套餐最大月流量 ≥ 1500 GB',
+    text: '家庭多设备或高清视频重度用户。重点比较每 GB 成本与流量重置规则。',
+    list: brands.filter((b) => b.tags.includes('heavy')).sort((a, b) => (summarize(a).bestPerGb ?? 9) - (summarize(b).bestPerGb ?? 9)),
+  },
+  {
+    id: 'evidence', title: '看重测试证据：有分时段宽带节点实测图',
+    text: '有分时段客户端延迟图的品牌。其中 5 家的数据由品牌站长提供，只有灵动云标注为“站长提供”；时段各不相同，只能说明该时段的表现。',
+    list: brands.filter((b) => b.tags.includes('hasBroadbandTest')),
+  },
+  {
+    id: 'flexible', title: '用量不固定：有不限时流量包',
+    text: '流量不过期、用完为止。注意隐形人的流量包限制设备数。',
+    list: brands.filter((b) => b.tags.includes('oneTime')),
+  },
+];
+
+const jsonLd = [
+  webPageLd('机场推荐 2027：一站式机场编辑推荐与选购建议', path, '机场推荐'),
+  itemListLd('机场推荐 · 编辑推荐顺序', brands.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` }))),
+  faqLd(faq),
+];
+---
+<BaseLayout
+  title="机场推荐与机场排行榜：20 家机场品牌编辑推荐顺序及分人群选购"
+  description="机场推荐与机场排行榜专题：一站式机场整理 20 家机场品牌的套餐价格、流量、节点与测速资料，按试用、低频、大流量、测试证据等需求分类推荐，并公开推荐顺序的产生方式与商业关系。"
+  path={path}
+  breadcrumbs={[{ name: '机场推荐', href: path }]}
+  jsonLd={jsonLd}
+>
+  <PageHero kicker="Airport Recommendation" title="机场推荐与机场排行榜：按需求挑选机场品牌" lede="这里汇总本站收录的 20 家机场品牌，先说明推荐顺序如何产生，再按不同需求给出有资料依据的候选名单。没有一个品牌适合所有人，推荐的意义是缩小你需要自己验证的范围。" updated={SITE.dataDate} />
+
+  <section class="section-tight">
+    <div class="container grid-12">
+      <div class="span-8 prose">
+        <h2>这份机场推荐排行榜是怎么来的？</h2>
+        <p>下方的“编辑推荐顺序”由作者啊南指定（2026-12-08 版），与资料文件编号无关，也不会因价格、节点数或名称自动变动。它是<b>作者的编辑选择</b>，不是基于统一测试的客观排名，本站也<b>不对品牌打分</b>——因为目前没有同一环境、同一时段的可比测试数据，给出 9.5 分或五星评价都会误导读者。</p>
+        <p>本站对每个品牌使用作者提供的推广链接，可能获得返利。推广关系不改变资料内容与核实状态，但你应当知道它存在。完整说明见 <a href="/disclosure/">商业关系披露</a> 与 <a href="/methodology/">推荐方法</a>。</p>
+        <p>另有 14 家品牌在 2026-12-03 被作者移入“暂不推荐（资料保留，不再更新）”：{notRecommended.join('、')}。资料未说明原因，本站不作推断，也不为其建立页面。</p>
+      </div>
+      <aside class="span-4">
+        <div class="card">
+          <p class="kicker">推荐维度</p>
+          <ol class="small dims">
+            <li>套餐价格及使用成本</li>
+            <li>流量额度及灵活性</li>
+            <li>有证据支持的测试表现</li>
+            <li>客户端与设备兼容性</li>
+            <li>服务条款及信息透明度</li>
+            <li>售后与退款条件</li>
+          </ol>
+          <p class="small muted">数据不足的维度显示“资料不足”，不参与量化评分。</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="order-h">
+    <div class="container">
+      <div class="section-head"><div><span class="kicker">Editor's Order</span><h2 id="order-h">编辑推荐顺序（全部 {brands.length} 家）</h2></div><p>点击品牌名阅读完整研究档案，包括不足与资料冲突。</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>品牌</th><th class="r">入门月付</th><th class="r">最大月流量</th><th class="r">最低每 GB</th><th>主要特点（编辑笔记）</th><th>入口</th></tr></thead>
+          <tbody>
+            {brands.map((b) => {
+              const s = summarize(b);
+              return (
+                <tr>
+                  <td class="num">{b.editorialRank}</td>
+                  <td><a href={`/brands/${b.slug}/`}><b>{b.name}</b></a></td>
+                  <td class="r">{s.entryMonthly !== null ? yuan(s.entryMonthly) : '—'}</td>
+                  <td class="r">{s.maxGb} GB</td>
+                  <td class="r">{s.bestPerGb !== null ? yuan(s.bestPerGb) : '—'}</td>
+                  <td class="small">{b.editorial.highlights[0]}</td>
+                  <td><a href={b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank" class="small">推广入口↗</a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <caption>“最低每 GB”取周期套餐已公布价格中最低的月均单价（不含推算值）。价格以官网结算页为准。</caption>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {scenarios.map((sc, i) => (
+    <section class:list={['section', i % 2 === 1 && 'section-alt']} aria-labelledby={`sc-${sc.id}`}>
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Scenario {String(i + 1).padStart(2, '0')}</span><h2 id={`sc-${sc.id}`}>{sc.title}</h2></div><p>{sc.text}（{sc.list.length} 家）</p></div>
+        <div class="cards">{sc.list.map((b) => <BrandCard brand={b} />)}</div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section" aria-labelledby="cta-h">
+    <div class="container grid-12">
+      <div class="span-7">
+        <h2 id="cta-h">下单前的最后一步</h2>
+        <ol>
+          <li>用 <a href="/tools/#traffic">流量预算工具</a> 估算每月用量，留 20% 余量。</li>
+          <li>在 <a href="/compare/">比较中心</a> 对照 2–4 个候选品牌的条款差异。</li>
+          <li>阅读 <a href="/articles/airport-buying-risk-checklist/">风险检查清单</a>，确认退款与付款方式。</li>
+          <li>先买月付或最小套餐，在自己常用时段使用几天后再考虑长周期。</li>
+        </ol>
+      </div>
+      <div class="span-5">
+        <div class="card">
+          <p class="kicker">编辑推荐 #1</p>
+          <h3><a href={`/brands/${brands[0].slug}/`}>{brands[0].name}</a></h3>
+          <p class="small">{brands[0].editorial.summary}</p>
+          <SponsoredLink href={brands[0].affiliateUrl} label={`访问${brands[0].name}`} small />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="faq-h">
+    <div class="container grid-12">
+      <div class="span-4"><h2 id="faq-h">机场推荐常见问题</h2><p class="small muted">更多问题见 <a href="/faq/">FAQ 中心</a>。</p>
+        <h3>延伸阅读</h3><ul class="small">{articles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+      </div>
+      <div class="span-8"><FaqList items={faq} /></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .dims { padding-left: 1.3em; margin: 6px 0 10px; }
+  .dims li { margin: 4px 0; }
+</style>

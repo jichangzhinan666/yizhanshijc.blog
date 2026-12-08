@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { brands } from '../data/brands';
+import { SITE } from '../data/site';
+import { USAGE_RATES, type UsageKey } from '../lib/calc';
+import { webPageLd } from '../lib/schema';
+
+const path = '/tools/';
+const cyclePlans = brands.flatMap((b) => b.plans.filter((p) => p.kind === 'cycle').map((p, i) => ({ id: `${b.slug}::${i}`, label: `${b.name} · ${p.name}（${p.gb} GB）`, b, p })));
+const toolData = {
+  brands: brands.map((b) => ({ slug: b.slug, name: b.name, plans: b.plans, platforms: b.platforms, tags: b.tags })),
+};
+const usageKeys = Object.keys(USAGE_RATES) as UsageKey[];
+---
+<BaseLayout
+  title="机场消费决策工具：套餐成本计算器、流量预算与需求匹配"
+  description="机场消费决策工具中心：套餐成本计算器（月均与每 GB 成本）、品牌比较器、流量需求预算工具、需求匹配器和订阅周期成本比较。计算在浏览器本地完成，假设与局限公开说明。"
+  path={path}
+  breadcrumbs={[{ name: '决策工具', href: path }]}
+  jsonLd={[webPageLd('机场消费决策工具中心', path, '机场订阅成本计算')]}
+>
+  <PageHero kicker="Decision Tools" title="机场消费决策工具中心" lede="五个工具帮助你把“感觉便宜”换成可核对的数字。所有计算在浏览器本地完成，不上传任何输入；计算函数经过单元测试。结果仅供参考，实付以官网结算页为准。" updated={SITE.launchDate} />
+
+  <div class="container tools">
+    <nav class="tool-nav" aria-label="工具导航">
+      <a href="#cost">① 成本计算器</a><a href="/compare/">② 品牌比较器</a><a href="#traffic">③ 流量预算</a><a href="#match">④ 需求匹配器</a><a href="#cycles">⑤ 周期比较</a>
+    </nav>
+
+    <!-- 工具一 -->
+    <section id="cost" class="card tool" aria-labelledby="cost-h">
+      <h2 id="cost-h">① 机场套餐成本计算器</h2>
+      <p class="small muted">输入套餐价格、订阅周期与每月流量，计算月均成本与单位流量成本。可选择折扣（如 8 折优惠码填 0.8）。</p>
+      <form class="field-row" id="cost-form" onsubmit="return false">
+        <div class="field"><label for="c-price">周期总价（元）</label><input id="c-price" type="number" min="0" step="0.01" value="204" /></div>
+        <div class="field"><label for="c-months">周期</label><select id="c-months"><option value="1">月付（1 个月）</option><option value="3">季付（3 个月）</option><option value="6">半年付（6 个月）</option><option value="12" selected>年付（12 个月）</option><option value="24">两年付</option><option value="36">三年付</option></select></div>
+        <div class="field"><label for="c-gb">每月流量（GB）</label><input id="c-gb" type="number" min="1" step="1" value="100" /></div>
+        <div class="field"><label for="c-rate">折扣系数</label><input id="c-rate" type="number" min="0.1" max="1" step="0.05" value="1" /></div>
+      </form>
+      <div class="result-box" aria-live="polite"><div class="stats">
+        <div class="stat"><b id="c-total">—</b><span>实付总价</span></div>
+        <div class="stat"><b id="c-monthly">—</b><span>月均成本</span></div>
+        <div class="stat"><b id="c-pergb">—</b><span>每 GB 成本</span></div>
+        <div class="stat"><b id="c-totalgb">—</b><span>周期总流量</span></div>
+      </div></div>
+      <p class="small muted">示例默认值为灵动云拂风年付 ¥204 / 100 GB。注意：倍率不是 1x 的节点会多扣流量；不限时流量包请用“月付 + 总流量”计算。</p>
+    </section>
+
+    <!-- 工具三 -->
+    <section id="traffic" class="card tool" aria-labelledby="traffic-h">
+      <h2 id="traffic-h">③ 流量需求预算工具</h2>
+      <p class="small muted">填写每天大约使用多少小时，按 30 天估算每月流量，并加 20% 安全余量。</p>
+      <form class="field-row" id="traffic-form" onsubmit="return false">
+        {usageKeys.filter((k) => k !== 'download').map((k) => (
+          <div class="field"><label for={`t-${k}`}>{USAGE_RATES[k].label}（小时/天）</label><input id={`t-${k}`} data-key={k} type="number" min="0" max="24" step="0.5" value={k === 'web' ? 2 : k === 'video1080' ? 1 : 0} /></div>
+        ))}
+        <div class="field"><label for="t-download">下载 / 同步（GB/天）</label><input id="t-download" data-key="download" type="number" min="0" step="0.5" value="0" /></div>
+      </form>
+      <div class="result-box" aria-live="polite">
+        <div class="stats"><div class="stat"><b id="t-base">—</b><span>估算月流量</span></div><div class="stat"><b id="t-buffer">—</b><span>含 20% 余量</span></div></div>
+        <p class="small" id="t-hint" style="margin:10px 0 0"></p>
+      </div>
+      <details class="small assumptions"><summary>计算假设（点击展开）</summary>
+        <ul>{usageKeys.filter((k) => k !== 'download').map((k) => <li>{USAGE_RATES[k].label}：约 {USAGE_RATES[k].gbPerHour} GB/小时</li>)}</ul>
+        <p>视频数据量参考主流视频平台公开的大致量级（标清约 1 GB/h、高清约 3 GB/h、超高清约 7 GB/h）；网页与 AI 对话为本站保守估算。实际消耗受码率自适应、图片与广告、多设备同时使用等影响，本工具<b>不保证</b>实际流量消耗。</p>
+      </details>
+    </section>
+
+    <!-- 工具四 -->
+    <section id="match" class="card tool" aria-labelledby="match-h">
+      <h2 id="match-h">④ 机场需求匹配器</h2>
+      <p class="small muted">根据预算、流量、订阅周期与设备条件筛选品牌，每家只列满足条件的最便宜一档。</p>
+      <form class="field-row" id="match-form" onsubmit="return false">
+        <div class="field"><label for="m-budget">每月预算上限（元）</label><input id="m-budget" type="number" min="1" value="40" /></div>
+        <div class="field"><label for="m-gb">每月流量需求（GB）</label><input id="m-gb" type="number" min="1" step="10" value="300" /></div>
+        <div class="field"><label for="m-cycle">付款周期</label><select id="m-cycle"><option value="month">月付</option><option value="quarter">季付</option><option value="half">半年付</option><option value="year" selected>年付</option></select></div>
+        <div class="field"><label for="m-platform">设备</label><select id="m-platform"><option value="">不限</option><option value="iOS">iOS</option><option value="Android">Android</option><option value="macOS">macOS</option><option value="Linux">Linux</option><option value="路由">路由器 / 软路由</option></select></div>
+        <label class="check"><input type="checkbox" id="m-refund" /> 排除资料写明不退款的品牌</label>
+      </form>
+      <div id="m-out" aria-live="polite"></div>
+    </section>
+
+    <!-- 工具五 -->
+    <section id="cycles" class="card tool" aria-labelledby="cycles-h">
+      <h2 id="cycles-h">⑤ 订阅周期成本比较</h2>
+      <p class="small muted">选择一个周期套餐，比较月付、季付、半年付、年付及更长周期的月均成本、每 GB 成本与节省比例。</p>
+      <div class="field" style="max-width:520px"><label for="y-plan">选择套餐</label>
+        <select id="y-plan">{cyclePlans.map((c) => <option value={c.id} selected={c.id === 'lingdongyun::0'}>{c.label}</option>)}</select></div>
+      <div id="y-out" aria-live="polite" style="margin-top:12px"></div>
+      <p class="small muted">“相当于几个月月付”= 周期总价 ÷ 月付单价。例如 10.2 表示用 10.2 个月的钱买 12 个月。长周期需同时考虑服务中断与退款风险，标注“推算”的价格并非资料直接列出。</p>
+    </section>
+
+    <section class="card card-flat tool">
+      <h2>② 机场品牌比较器</h2>
+      <p>任选 2–4 个品牌，并排比较套餐、流量、线路、客户端与服务限制：<a class="btn btn-ghost btn-sm" href="/compare/">打开品牌比较中心</a></p>
+    </section>
+  </div>
+
+  <script type="application/json" id="tool-data" set:html={JSON.stringify(toolData)} />
+</BaseLayout>
+<style>
+  .tools { display: flex; flex-direction: column; gap: 24px; padding-top: 28px; padding-bottom: 56px; max-width: 1080px; }
+  .tool-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-nav a { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; font-size: 14px; background: #fff; }
+  .tool { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 100px; }
+  .tool h2 { margin: 0; }
+  .tool > p { margin: 0; }
+  .assumptions summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+  .assumptions ul { margin: 8px 0; padding-left: 1.2em; }
+</style>
+<script>
+  import { calcPlanCost, compareCycles, estimateMonthlyTraffic, matchBrands, type MatchableBrand, type UsageKey } from '../lib/calc';
+  import { CYCLE_LABEL, type Cycle } from '../data/types';
+
+  const data = JSON.parse(document.getElementById('tool-data')!.textContent!) as { brands: MatchableBrand[] };
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const fmt = (n: number) => '¥' + (Math.round(n * 1000) / 1000).toString();
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  // 工具一
+  function cost() {
+    try {
+      if ($('c-price').value.trim() === '') {
+        ['c-total', 'c-monthly', 'c-pergb', 'c-totalgb'].forEach((id) => ($(id).textContent = '—'));
+        return;
+      }
+      const r = calcPlanCost({ price: Number($('c-price').value), months: Number($<HTMLSelectElement>('c-months').value), gbPerMonth: Number($('c-gb').value) || null, discountRate: Number($('c-rate').value) || 1 });
+      $('c-total').textContent = fmt(r.total);
+      $('c-monthly').textContent = fmt(r.monthly);
+      $('c-pergb').textContent = r.perGb !== null ? fmt(r.perGb) : '—';
+      $('c-totalgb').textContent = r.totalGb !== null ? `${r.totalGb} GB` : '—';
+    } catch {
+      ['c-total', 'c-monthly', 'c-pergb', 'c-totalgb'].forEach((id) => ($(id).textContent = '输入有误'));
+    }
+  }
+  $('cost-form').addEventListener('input', cost);
+  cost();
+
+  // 工具三
+  function traffic() {
+    const hours: Partial<Record<UsageKey, number>> = {};
+    document.querySelectorAll<HTMLInputElement>('#traffic-form input').forEach((i) => (hours[i.dataset.key as UsageKey] = Number(i.value) || 0));
+    const r = estimateMonthlyTraffic(hours);
+    $('t-base').textContent = `${r.base} GB`;
+    $('t-buffer').textContent = `${r.withBuffer} GB`;
+    const need = r.withBuffer;
+    $('t-hint').textContent = need <= 70 ? '这个用量适合看看年付小包（每月 40–80 GB）或小额不限时流量包。'
+      : need <= 200 ? '入门周期套餐（每月 100–200 GB）通常可以覆盖。'
+      : need <= 800 ? '建议看中档套餐（每月 300–800 GB），并比较每 GB 成本。'
+      : '属于大流量需求，建议比较 1000 GB 以上档位与可叠加流量包的品牌。';
+  }
+  $('traffic-form').addEventListener('input', traffic);
+  traffic();
+
+  // 工具四
+  function match() {
+    const res = matchBrands(data.brands, {
+      budget: Number($('m-budget').value) || 0,
+      gbNeeded: Number($('m-gb').value) || 0,
+      cycle: $<HTMLSelectElement>('m-cycle').value as Cycle,
+      platform: $<HTMLSelectElement>('m-platform').value || undefined,
+      excludeNoRefund: $('m-refund').checked,
+    });
+    $('m-out').innerHTML = res.length
+      ? `<p class="small muted">${res.length} 家品牌满足条件：</p><div class="table-wrap"><table><thead><tr><th>品牌</th><th>套餐</th><th class="r">每月流量</th><th class="r">周期总价</th><th class="r">月均</th><th class="r">每 GB</th></tr></thead><tbody>` +
+        res.map((r) => `<tr><td><a href="/brands/${r.slug}/">${esc(r.name)}</a></td><td>${esc(r.plan)}${r.derived ? ' <span class="badge badge-warn">推算价</span>' : ''}</td><td class="r">${r.gb} GB</td><td class="r">${fmt(r.price)}</td><td class="r">${fmt(r.monthly)}</td><td class="r">${fmt(r.perGb)}</td></tr>`).join('') +
+        '</tbody></table></div>'
+      : '<p class="note">没有品牌满足全部条件。可以提高预算、降低流量需求或更换付款周期。</p>';
+  }
+  $('match-form').addEventListener('input', match);
+  match();
+
+  // 工具五
+  function cycles() {
+    const [slug, idx] = $<HTMLSelectElement>('y-plan').value.split('::');
+    const b = data.brands.find((x) => x.slug === slug)!;
+    const plan = b.plans.filter((p) => p.kind === 'cycle')[Number(idx)];
+    const rows = compareCycles(plan);
+    $('y-out').innerHTML = `<div class="table-wrap"><table><thead><tr><th>周期</th><th class="r">总价</th><th class="r">月均</th><th class="r">每 GB</th><th class="r">相对月付节省</th><th class="r">相当于几个月月付</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr><td>${CYCLE_LABEL[r.cycle]}${r.derived ? '（推算）' : ''}</td><td class="r">${fmt(r.price)}</td><td class="r">${fmt(r.monthly)}</td><td class="r">${r.perGb !== null ? fmt(r.perGb) : '—'}</td><td class="r">${r.savingVsMonthly !== null ? Math.round(r.savingVsMonthly * 1000) / 10 + '%' : '—'}</td><td class="r">${r.breakEvenMonths ?? '—'}</td></tr>`).join('') +
+      `</tbody></table></div>` + (rows.length === 1 ? '<p class="small muted">该套餐资料只公布了一种周期价格，无法比较。</p>' : '');
+  }
+  $('y-plan').addEventListener('change', cycles);
+  cycles();
+</script>

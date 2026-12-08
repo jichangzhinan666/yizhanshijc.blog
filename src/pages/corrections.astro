@@ -1,0 +1,40 @@
+---
+import ProsePage from '../layouts/ProsePage.astro';
+import { SITE } from '../data/site';
+
+/** 更正记录：只记录真实发生的更正 */
+const records = [
+  {
+    date: '2026-12-07',
+    page: '全站',
+    text: '网站首次发布。发布前的资料审计中发现的资料冲突（节点数不一致、客户端说法冲突、折扣比例不一致等）没有被擅自修正，而是在各品牌页面公开列出，等待作者确认。',
+  },
+];
+---
+<ProsePage
+  title="资料纠错与更正记录"
+  h1="资料纠错与更正记录"
+  kicker="Corrections"
+  crumb="更正记录"
+  description="一站式机场资料纠错与更正记录：说明如何提交纠错、本站核实与更正的流程，并按日期公开记录每一次实质性更正。"
+  path="/corrections/"
+  lede="本页公开记录本站的实质性更正。错误不会被悄悄修改。"
+  updated={records[0].date}
+>
+  <h2>如何提交纠错</h2>
+  <p>请发送邮件至 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>，写明：</p>
+  <ol>
+    <li>页面地址；</li>
+    <li>需要更正的内容；</li>
+    <li>可以核对的来源（官网页面、公告、结算页截图等，请遮盖个人信息）。</li>
+  </ol>
+  <p>核实后会更新页面、调整字段核实状态，并在下方记录。无法核实的线索会保留为“待核实”。</p>
+
+  <h2>更正记录</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>日期</th><th>页面</th><th>内容</th></tr></thead>
+      <tbody>{records.map((r) => <tr><td class="num">{r.date}</td><td>{r.page}</td><td>{r.text}</td></tr>)}</tbody>
+    </table>
+  </div>
+</ProsePage>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { webPageLd } from '../lib/schema';
+
+interface Props {
+  title: string;
+  h1: string;
+  kicker: string;
+  description: string;
+  path: string;
+  lede?: string;
+  updated?: string;
+  crumb: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+const p = Astro.props;
+---
+<BaseLayout title={p.title} description={p.description} path={p.path} noindex={p.noindex} breadcrumbs={[{ name: p.crumb, href: p.path }]} jsonLd={[webPageLd(p.h1, p.path, p.description), ...(p.jsonLd ?? [])]}>
+  <PageHero kicker={p.kicker} title={p.h1} lede={p.lede} updated={p.updated} />
+  <div class="container prose-page"><div class="prose"><slot /></div><slot name="aside" /></div>
+</BaseLayout>
+<style>
+  .prose-page { padding-top: 32px; padding-bottom: 64px; }
+  .prose-page :global(.prose h2:first-child) { margin-top: 0; border-top: 0; padding-top: 0; }
+</style>

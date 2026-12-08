@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import { faqs } from '../data/faq';
+import { faqLd } from '../lib/schema';
+
+const path = '/faq/';
+const groups: { key: string; title: string; ids: string[] }[] = [
+  { key: 'basics', title: '基础概念', ids: ['what-is-airport-ladder', 'airport-vs-ladder', 'airport-vs-vpn'] },
+  { key: 'choose', title: '选择与推荐', ids: ['beginner-how-to-choose', 'recommend-metrics', 'plan-fit'] },
+  { key: 'price', title: '价格与流量', ids: ['price-vs-quality', 'cheap-worth-it', 'monthly-vs-yearly', 'traffic-calc', 'multiplier'] },
+  { key: 'speed', title: '测速与体验', ids: ['speedtest-meaning', 'latency-lower-better', 'experience-differs'] },
+  { key: 'buy', title: '购买与售后', ids: ['verify-before-buy', 'official-site', 'refund-policy'] },
+  { key: 'site', title: '关于本站', ids: ['data-source', 'ranking-how', 'contact-correction'] },
+];
+const byId = Object.fromEntries(faqs.map((f) => [f.id, f]));
+---
+<BaseLayout
+  title="机场梯子常见问题 FAQ：20 个购买前必读问题"
+  description="机场梯子常见问题中心：机场和梯子的区别、机场与 VPN 的区别、新手怎么选、月付年付、流量与倍率、测速结果、官网与退款核实，以及本站资料来源与推荐方式，共 20 个问题。"
+  path={path}
+  breadcrumbs={[{ name: '常见问题', href: path }]}
+  jsonLd={[faqLd(faqs)]}
+>
+  <PageHero kicker="FAQ" title="机场梯子常见问题" lede={`按主题整理的 ${faqs.length} 个常见问题。回答基于本站资料库，涉及具体品牌的内容可在品牌页面查看完整资料。`} />
+  <div class="container faq-page">
+    <nav class="card card-flat faq-nav" aria-label="问题分类">
+      {groups.map((g) => <a href={`#${g.key}`}>{g.title}</a>)}
+    </nav>
+    <div>
+      {groups.map((g) => (
+        <section id={g.key} class="faq-group">
+          <h2>{g.title}</h2>
+          <FaqList items={g.ids.map((id) => byId[id])} anchors />
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  function openHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    if (el instanceof HTMLDetailsElement) { el.open = true; el.scrollIntoView(); }
+  }
+  openHash();
+  window.addEventListener('hashchange', openHash);
+</script>
+<style>
+  :global(details.faq-item) { scroll-margin-top: 100px; }
+  .faq-page { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 64px; max-width: 1100px; }
+  .faq-nav { position: sticky; top: 110px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
+  .faq-nav a { text-decoration: none; }
+  .faq-group { scroll-margin-top: 100px; margin-bottom: 28px; }
+  @media (max-width: 800px) { .faq-page { grid-template-columns: 1fr; gap: 16px; } .faq-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px 14px; } }
+</style>

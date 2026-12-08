@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import ProsePage from '../layouts/ProsePage.astro';
+import { brands } from '../data/brands';
+import { SITE } from '../data/site';
+import { summarize, yuan } from '../lib/format';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft && (data.category === '消费研究' || data.category === '测速研究'));
+const founded = brands.reduce<Record<string, number>>((m, b) => { const y = b.founded?.match(/\d{4}/)?.[0] ?? '未注明'; m[y] = (m[y] ?? 0) + 1; return m; }, {});
+const refund = {
+  no: brands.filter((b) => /^不支持退款/.test(b.support.refund)),
+  partial: brands.filter((b) => /特殊商品/.test(b.support.refund)),
+  unclear: brands.filter((b) => /未见|未公布|以客服答复为准|联系客服|需通过工单|依实际|无固定/.test(b.support.refund)),
+};
+const entries = brands.map((b) => summarize(b).entryMonthly ?? 0).filter(Boolean).sort((a, b) => a - b);
+const median = (entries[9] + entries[10]) / 2;
+const totalConflicts = brands.reduce((n, b) => n + b.conflicts.length, 0);
+---
+<ProsePage
+  title="机场消费研究中心：价格结构、退款条款与资料可信度"
+  h1="机场消费研究中心"
+  kicker="Consumer Research"
+  crumb="消费研究"
+  description="机场消费研究：基于 20 家机场品牌资料，分析入门价格分布、年付折扣、流量重置口径、退款条款、成立时间与资料冲突，帮助读者理解机场订阅成本与购买风险。"
+  path="/research/"
+  lede="把 20 家品牌的资料放在一起看，可以发现单个品牌页面看不出的规律。以下统计全部由本站资料库自动计算。"
+  updated={SITE.dataDate}
+>
+  <h2>发现一：入门价格高度集中，差异在流量和条款</h2>
+  <p>20 家品牌的入门月付在 {yuan(entries[0])}–{yuan(entries[entries.length - 1])} 之间，中位数约 {yuan(median)}。同样 ¥25 左右的入门档，每月流量从 125 GB 到 200 GB 不等，线路也可能从“基础中转”到“IEPL 专线”。因此只比月付价意义不大，应看 <a href="/pricing/">每 GB 成本</a> 与线路档位。</p>
+
+  <h2>发现二：年付折扣并不统一</h2>
+  <p>多数品牌年付为月付 ×12 的 80%–85%，但存在明显例外：灵猫网络 Big 年付约 55%，微风网络御风约 66.5%；而 Sogo云基础版年付 ¥250 反而高于两个半年付 ¥240。星岛梦季付没有折扣。结论是：长周期价格必须逐档计算，不能套用“年付 85 折”的经验。<a href="/tools/#cycles">订阅周期比较工具</a> 可以快速算出每一档。</p>
+
+  <h2>发现三：退款条款差异最大</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>退款说明类型</th><th>品牌</th></tr></thead>
+      <tbody>
+        <tr><td>明确不支持退款</td><td>{refund.no.map((b) => b.name).join('、')}</td></tr>
+        <tr><td>部分商品不退款</td><td>{refund.partial.map((b) => b.name).join('、')}</td></tr>
+        <tr><td>条款未公布或需咨询客服</td><td>{refund.unclear.map((b) => b.name).join('、')}</td></tr>
+        <tr><td>写明可申请退款</td><td>{brands.filter((b) => !refund.no.includes(b) && !refund.partial.includes(b) && !refund.unclear.includes(b)).map((b) => b.name).join('、')}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>“可申请退款”不等于无条件退款，实际条件仍以官网条款为准。</p>
+
+  <h2>发现四：多数品牌运营时间很短</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>资料所写成立年份</th><th class="r">品牌数</th></tr></thead>
+      <tbody>{Object.entries(founded).sort().map(([y, n]) => <tr><td>{y}</td><td class="r">{n}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>大部分品牌成立于 2025–2026 年，本站也没有任何品牌的长期使用记录。这是本站不建议首次购买就选两年付、三年付的主要原因。</p>
+
+  <h2>发现五：资料内部冲突并不少见</h2>
+  <p>在整理过程中，本站共记录了 {totalConflicts} 处资料冲突或缺口，例如节点数量在不同资料中不一致、宣称的地区没有对应节点数、“只能使用官方客户端”与“可导入 Clash”并存等。所有冲突列在各品牌页面的“资料核实状态”一节，并汇总在资料审计报告中，等待作者确认。</p>
+
+  <h2>发现六：测速资料口径不一</h2>
+  <p>本站共有三类测速资料，时间从 2026-04 到 2026-12 不等，测试环境各不相同。详见 <a href="/speed-tests/">测速研究中心</a>。</p>
+
+  <h2>相关研究文章</h2>
+  <ul>{articles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+</ProsePage>

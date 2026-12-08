@@ -1,0 +1,13 @@
+{
+  "name": "一站式机场 OneStop Airport",
+  "short_name": "一站式机场",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#FFFFFF",
+  "theme_color": "#142D45",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
