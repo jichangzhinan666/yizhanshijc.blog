@@ -44,7 +44,7 @@ const block = [
   `|:-:|---|--:|--:|--:|--:|---|--:|`,
   ...rows,
   '',
-  `<sub>编辑推荐顺序 ${EDITORIAL_RANK_DATE} 版｜资料日期 ${SITE.dataDate}｜由 \`npm run readme:top20\` 根据 \`src/data/brands\` 生成，请勿手动修改表格。</sub>`,
+  `<sub>编辑推荐顺序 ${EDITORIAL_RANK_DATE} 版｜资料日期 ${SITE.dataDate}</sub>`,
   END,
 ].join('\n');
 
