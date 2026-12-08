@@ -19,7 +19,7 @@ const hasTests = b.tests.length > 0;
   <dl class="bc-facts">
     <div><dt>入门月付</dt><dd class="num">{s.entryMonthly !== null ? yuan(s.entryMonthly) : '—'}<small> / {s.entryGb} GB</small></dd></div>
     <div><dt>最大月流量</dt><dd class="num">{s.maxGb} GB</dd></div>
-    <div><dt>最低每 GB</dt><dd class="num">{s.bestPerGb !== null ? yuan(s.bestPerGb) : '—'}</dd></div>
+    <div><dt>最低每 GB</dt><dd class="num">{s.bestPerGb !== null ? `¥${s.bestPerGb.toFixed(3)}` : '—'}</dd></div>
     <div><dt>节点</dt><dd>{b.nodeTotal} 个 · {b.regions.length} 地区</dd></div>
   </dl>
   <p class="small bc-line">{b.lineType}</p>

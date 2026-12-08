@@ -84,7 +84,7 @@ const enName = b.nameEn && b.nameEn !== b.name ? b.nameEn : '';
     </div>
     <div>
       <dt>最低每 GB</dt>
-      <dd>{s.bestPerGb !== null ? <><b class="num">{yuan(s.bestPerGb)}</b><small> · {s.bestPerGbLabel}</small></> : NA}</dd>
+      <dd>{s.bestPerGb !== null ? <><b class="num">¥{s.bestPerGb.toFixed(3)}</b><small> · {s.bestPerGbLabel}</small></> : NA}</dd>
     </div>
     <div class="t20-wide">
       <dt>节点与地区</dt>
