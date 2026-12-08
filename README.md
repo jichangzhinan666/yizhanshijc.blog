@@ -62,12 +62,35 @@
 - 节点数为官方资料数量，可能与测速样本数量不同（例如飞猫云官方资料 63 个节点，测速样本 19 个）。
 - 首次购买建议先买月付，确认使用情况后再考虑长周期。
 
-## 项目状态
+## 资料概况
 
-截至 2026-12-08，代码与内容已完成，本地构建与全部检查通过，源代码已推送到本仓库。
+| 项目 | 数量 / 日期 |
+|---|---|
+| 收录品牌 | 20 家 |
+| 套餐条目 | 152 个 |
+| 测速记录 | 20 条（客户端延迟、站长手动测速、品牌方测速） |
+| 原创文章 | 8 篇 |
+| 常见问题 | 20 条 |
+| 资料日期 | 2026-12-07 |
+| 编辑推荐顺序 | 2026-12-08 版 |
 
-> [!IMPORTANT]
-> 网站尚未部署，也尚未向 Bing、Google 或 IndexNow 提交。部署步骤见 [docs/deployment-guide.md](docs/deployment-guide.md)。
+所有品牌字段目前为“作者提供”或“待核实”，没有字段标记为“已核实”；测速记录来自站长或品牌方，本站尚未独立复测。
+
+## 部署（Cloudflare Pages）
+
+| 设置 | 值 |
+|---|---|
+| 框架预设 | Astro |
+| 构建命令 | `npm run build` |
+| 构建输出目录 | `dist` |
+| 根目录 | 留空 |
+| 环境变量 | `NODE_VERSION` = `22` |
+
+可选：`PUBLIC_BING_VERIFICATION`、`PUBLIC_GOOGLE_VERIFICATION`（拿到验证码后再加）。`INDEXNOW_KEY` 只在本机运行提交脚本时使用，不要加到 Cloudflare。绑定域名、Bing 提交等后续步骤见 [部署指南](docs/deployment-guide.md) 与 [Bing 站长工具指南](docs/bing-webmaster-guide.md)。
+
+## 资料纠错
+
+发现价格、套餐或测速资料有误，请把页面地址和可核对的来源发到 jichangzhinan666@gmail.com，核实后会记录在 [更正记录](https://yizhanshijc.blog/corrections/)。
 
 ## 技术栈
 
