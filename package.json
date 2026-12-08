@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "一站式机场 OneStop Airport — 机场梯子消费研究与使用经验分享博客",
+  "description": "一站式机场 OneStop Airport — 机场推荐与梯子推荐、机场梯子选购指南博客",
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build && node scripts/postbuild-check.mjs",
@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
+    "readme:top20": "vite-node scripts/readme-top20.ts",
     "test": "vitest run",
     "qa": "node scripts/postbuild-check.mjs",
     "indexnow": "node scripts/indexnow.mjs"
